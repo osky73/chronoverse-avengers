@@ -86,6 +86,7 @@ main{max-width:1100px;margin:0 auto;padding:8px 24px 60px}
 .nav2{display:flex;gap:8px;margin-top:20px}
 .nav2 .btn{flex:1;text-align:left;font-size:13px}
 footer{max-width:1100px;margin:0 auto;padding:20px 24px 40px;color:var(--mu);font-size:12px;border-top:1px solid var(--bd)}
+.dk{filter:invert(1) hue-rotate(200deg) saturate(.55) brightness(.9) contrast(.95)}
 .leaflet-container{background:#0b0e15;font-family:Inter,sans-serif}
 .hidden{display:none}
 @media(max-width:760px){.sel{display:none}header nav{display:none}.bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(16,19,28,.96);border-top:1px solid var(--bd)}.bnav button{flex:1;background:transparent;border:0;padding:12px 4px;font-size:13px}.bnav button[aria-selected=true]{color:var(--ac)}main{padding-bottom:80px}header{padding:10px 14px}.hero{padding:32px 16px 16px}main{padding:8px 14px 40px}.stage{height:420px}#drawer{top:auto;height:62vh;width:100%;border-left:0;border-top:1px solid var(--bd);transform:translateY(105%);border-radius:16px 16px 0 0}#drawer.on{transform:none}}
@@ -127,7 +128,7 @@ footer{max-width:1100px;margin:0 auto;padding:20px 24px 40px;color:var(--mu);fon
 </main>
 <nav class="bnav"><button data-v="timeline">Timeline</button><button data-v="saghe">Saghe</button><button data-v="personaggi">Personaggi</button><button data-v="mappa">Mappa</button></nav>
 <aside id="drawer" aria-live="polite"><button class="x" id="dx" aria-label="Chiudi">×</button><div id="dc"></div></aside>
-<footer>Progetto non ufficiale e a scopo divulgativo. Nomi e personaggi appartengono ai rispettivi proprietari. I luoghi di finzione (Sokovia, Wakanda) hanno una posizione puramente indicativa sulla mappa. Mappa: © OpenStreetMap, © CARTO.</footer>
+<footer>Progetto non ufficiale e a scopo divulgativo. Nomi e personaggi appartengono ai rispettivi proprietari. I luoghi di finzione (Sokovia, Wakanda) hanno una posizione puramente indicativa sulla mappa. Mappa: © OpenStreetMap contributors.</footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 var SAGHE=[{n:"Prima del team",d:"Le origini degli eroi e le prime connessioni, fino alla nascita degli Avengers.",c:"#8FA3C7"},{n:"Infinity Saga",d:"La formazione degli Avengers e la guerra contro Thanos.",c:"#D5A64A"},{n:"Saga del Multiverso",d:"Nuove realtà, varianti e linee temporali che si intrecciano.",c:"#9B8CF0"}];
@@ -213,7 +214,7 @@ var LM=null,LG=null;
 function ensureMap(){
   if(LM)return;
   LM=L.map("lmap",{worldCopyJump:true,minZoom:2,zoomControl:true}).setView([30,0],2);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{attribution:"© OpenStreetMap © CARTO",maxZoom:8}).addTo(LM);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors",maxZoom:8,className:"dk"}).addTo(LM);
   LG=L.layerGroup().addTo(LM);
 }
 function visible(){
