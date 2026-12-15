@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHRONOVERSE · La cronostoria degli Avengers</title>
+<meta name="description" content="Esplora la cronostoria degli Avengers per anno, per saga, per personaggio e su una mappa della Terra e dell'universo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#10131C;--sf:#1B2231;--sf2:#232C40;--tx:#E7EAF0;--mu:#9AA3B5;--ac:#D94B45;--go:#D5A64A;--bd:rgba(231,234,240,.12);--s0:#8FA3C7;--s1:#D5A64A;--s2:#9B8CF0;--ok:#7FD1AE}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,sans-serif;line-height:1.6}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;margin:0;line-height:1.15}
+.mono{font-family:"JetBrains Mono",monospace}
+button{font:inherit;color:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;background:rgba(16,19,28,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--bd)}
+.logo{font-family:"Space Grotesk";font-weight:700;letter-spacing:.14em;font-size:15px}
+.logo b{color:var(--ac)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+.tab{background:transparent;border:1px solid var(--bd);border-radius:8px;padding:6px 14px;font-size:14px}
+.tab:hover{border-color:var(--mu)}
+.tab[aria-selected=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+.hero{padding:56px 24px 28px;max-width:1100px;margin:0 auto}
+.hero p.k{color:var(--go);font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 10px}
+.hero h1{font-size:clamp(30px,5vw,52px);max-width:780px}
+.hero p.s{color:var(--mu);max-width:620px;margin:14px 0 0}
+main{max-width:1100px;margin:0 auto;padding:8px 24px 60px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
+.chip{background:var(--sf);border:1px solid var(--bd);border-radius:999px;padding:4px 14px;font-size:13px}
+.chip[aria-pressed=true]{background:var(--sf2);border-color:var(--go);color:var(--go)}
+.tl{overflow-x:auto;padding:8px 0 20px;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);background:var(--sf);border-radius:12px;position:relative}
+.tl-in{display:flex;gap:0;padding:0 24px;min-width:max-content;position:relative}
+.tl-in:before{content:"";position:absolute;left:0;right:0;top:44px;height:2px;background:var(--bd)}
+.col{width:230px;padding:0 10px;position:relative}
+.yr{font-family:"JetBrains Mono";font-size:13px;color:var(--mu);padding-top:14px;height:34px}
+.dot{position:absolute;top:38px;left:20px;width:14px;height:14px;border-radius:50%;background:var(--go);border:3px solid var(--sf)}
+.ev{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin:0 0 8px}
+.col .ev:first-of-type{margin-top:30px}
+.ev:hover{border-color:var(--go)}
+.ev small{display:block;color:var(--mu);font-size:12px}
+.ev strong{font-family:"Space Grotesk";font-size:15px;display:block;margin:2px 0}
+.bd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:18px}
+.card h3{font-size:22px;margin:6px 0}
+.card p{color:var(--mu);margin:6px 0 12px;font-size:15px}
+.tag{font-size:12px;color:var(--mu)}
+.btn{background:transparent;border:1px solid var(--bd);border-radius:8px;padding:6px 12px;font-size:14px}
+.btn:hover{border-color:var(--go);color:var(--go)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+.list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.row{display:flex;gap:12px;align-items:baseline;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;text-align:left;width:100%}
+.row:hover{border-color:var(--go)}
+.row .mono{color:var(--mu);font-size:13px;min-width:48px}
+.mapbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.mapbar input[type=range]{flex:1;min-width:160px;accent-color:var(--ac)}
+.yl{font-family:"JetBrains Mono";font-size:22px;min-width:64px}
+.stage{position:relative;height:520px;border-radius:12px;overflow:hidden;border:1px solid var(--bd);background:#0b0e15}
+#lmap,#uni{position:absolute;inset:0;transition:transform .7s ease,opacity .7s ease}
+#uni{opacity:0;transform:scale(1.8);pointer-events:none;background:radial-gradient(circle at 50% 50%,#161d2d,#0b0e15 70%)}
+.stage.u #lmap{opacity:0;transform:scale(.35);pointer-events:none}
+.stage.u #uni{opacity:1;transform:scale(1);pointer-events:auto}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mu);margin-top:10px}
+.node{cursor:pointer}
+.node:hover circle.c{stroke:#fff}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--sf);border-left:1px solid var(--bd);transform:translateX(105%);transition:transform .3s ease;z-index:40;overflow:auto;padding:22px}
+#drawer.on{transform:none}
+#drawer h2{font-size:28px;margin:8px 0 4px}
+#drawer h4{font-family:"JetBrains Mono";font-size:12px;letter-spacing:.1em;color:var(--go);margin:20px 0 6px;text-transform:uppercase;font-weight:500}
+.x{position:absolute;top:14px;right:14px;background:transparent;border:1px solid var(--bd);border-radius:8px;width:34px;height:34px}
+.nav2{display:flex;gap:8px;margin-top:20px}
+.nav2 .btn{flex:1;text-align:left;font-size:13px}
+footer{max-width:1100px;margin:0 auto;padding:20px 24px 40px;color:var(--mu);font-size:12px;border-top:1px solid var(--bd)}
+.leaflet-container{background:#0b0e15;font-family:Inter,sans-serif}
+.hidden{display:none}
+@media(max-width:760px){header{padding:10px 14px}.hero{padding:32px 16px 16px}main{padding:8px 14px 40px}.stage{height:420px}#drawer{top:auto;height:62vh;width:100%;border-left:0;border-top:1px solid var(--bd);transform:translateY(105%);border-radius:16px 16px 0 0}#drawer.on{transform:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">CHRONO<b>VERSE</b></div>
+  <nav role="tablist" aria-label="Viste">
+    <button class="tab" role="tab" data-v="timeline">Timeline</button>
+    <button class="tab" role="tab" data-v="saghe">Saghe</button>
+    <button class="tab" role="tab" data-v="personaggi">Personaggi</button>
+    <button class="tab" role="tab" data-v="mappa">Mappa</button>
+  </nav>
+</header>
+<section class="hero">
+  <p class="k mono">Archivio interattivo · Universo cinematografico Marvel</p>
+  <h1>Ogni evento cambia il destino dell'universo</h1>
+  <p class="s">Segui la storia degli Avengers anno per anno, per grandi capitoli, dal punto di vista di ogni eroe o sulla mappa dei luoghi. Quattro viste, gli stessi dati.</p>
+</section>
+<main>
+  <div id="v-timeline" class="view"></div>
+  <div id="v-saghe" class="view hidden"></div>
+  <div id="v-personaggi" class="view hidden"></div>
+  <div id="v-mappa" class="view hidden">
+    <div class="mapbar">
+      <button class="btn" id="play" aria-label="Riproduci la cronologia">Play</button>
+      <span class="yl" id="yl"></span>
+      <input type="range" id="sl" min="0" value="0" aria-label="Anno">
+      <label class="tag"><input type="checkbox" id="prev"> Includi anni precedenti</label>
+      <button class="btn" id="lvl">Universo</button>
+    </div>
+    <div class="bar" id="heroBar"></div>
+    <div class="stage" id="stage"><div id="lmap"></div><svg id="uni" viewBox="0 0 680 520" role="img" aria-label="Schema dell'universo"></svg></div>
+    <div class="leg"><span><i class="bd" style="background:#7FD1AE"></i>Attivo</span><span><i class="bd" style="background:#D5A64A"></i>Modificato</span><span><i class="bd" style="background:#D94B45"></i>Distrutto</span><span id="mapinfo"></span></div>
+  </div>
+</main>
+<aside id="drawer" aria-live="polite"><button class="x" id="dx" aria-label="Chiudi">×</button><div id="dc"></div></aside>
+<footer>Progetto non ufficiale e a scopo divulgativo. Nomi e personaggi appartengono ai rispettivi proprietari. I luoghi di finzione (Sokovia, Wakanda) hanno una posizione puramente indicativa sulla mappa. Mappa: © OpenStreetMap, © CARTO.</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+var SAGHE=[{n:"Prima del team",d:"Le origini degli eroi e le prime connessioni, fino alla nascita degli Avengers.",c:"#8FA3C7"},{n:"Infinity Saga",d:"La formazione degli Avengers e la guerra contro Thanos.",c:"#D5A64A"},{n:"Saga del Multiverso",d:"Nuove realtà, varianti e linee temporali che si intrecciano.",c:"#9B8CF0"}];
+var PL={
+europa:{n:"Europa, fronte di guerra",t:"e",ll:[50.5,10]},
+losangeles:{n:"Los Angeles",t:"e",ll:[34.05,-118.24]},
+malibu:{n:"Malibu",t:"e",ll:[34.03,-118.68]},
+newmexico:{n:"Nuovo Messico",t:"e",ll:[32.9,-105.9]},
+newyork:{n:"New York",t:"e",ll:[40.75,-73.98]},
+londra:{n:"Londra",t:"e",ll:[51.5,-0.12]},
+washington:{n:"Washington",t:"e",ll:[38.9,-77.04]},
+sokovia:{n:"Sokovia (luogo di finzione)",t:"e",ll:[46.5,25],st:[[0,"attivo"],[2015,"distrutto"]]},
+lipsia:{n:"Lipsia",t:"e",ll:[51.4,12.2]},
+kathmandu:{n:"Kathmandu",t:"e",ll:[27.7,85.3]},
+wakanda:{n:"Wakanda (luogo di finzione)",t:"e",ll:[2,30]},
+compound:{n:"Complesso Avengers, stato di New York",t:"e",ll:[41.3,-74]},
+asgard:{n:"Asgard",t:"u",xy:[150,140],st:[[0,"attivo"],[2013,"modificato"],[2017,"distrutto"]]},
+xandar:{n:"Xandar",t:"u",xy:[540,120],st:[[0,"attivo"],[2014,"modificato"]]},
+titano:{n:"Titano",t:"u",xy:[560,340],st:[[0,"attivo"],[2018,"modificato"]]},
+multiverso:{n:"Multiverso",t:"u",xy:[340,60],st:[[0,"attivo"]]}
+};
+var EV=[
+{y:1943,t:"Il primo Vendicatore",s:0,f:"Captain America: Il primo Vendicatore",p:"europa",h:["Captain America"],d:"Durante la Seconda guerra mondiale Steve Rogers diventa Captain America e ferma l'Hydra. Finisce congelato nel ghiaccio."},
+{y:1995,t:"Captain Marvel",s:0,f:"Captain Marvel",p:"losangeles",h:["Captain Marvel"],d:"Carol Danvers ottiene i suoi poteri e Nick Fury inizia a pensare a un gruppo di eroi."},
+{y:2010,t:"Nasce Iron Man",s:0,f:"Iron Man",p:"malibu",h:["Iron Man"],d:"Tony Stark costruisce la prima armatura per fuggire dalla prigionia e cambia strada."},
+{y:2011,t:"Thor sulla Terra",s:0,f:"Thor",p:"newmexico",h:["Thor"],d:"Il dio del tuono viene esiliato sulla Terra e impara cosa significa essere un eroe."},
+{y:2012,t:"La battaglia di New York",s:1,f:"The Avengers",p:"newyork",h:["Iron Man","Captain America","Thor","Hulk","Vedova Nera","Occhio di Falco"],d:"Loki apre un portale sopra New York e l'esercito dei Chitauri invade la Terra. Per la prima volta gli eroi si uniscono come squadra."},
+{y:2013,t:"Il mondo oscuro",s:1,f:"Thor: The Dark World",p:"londra",h:["Thor"],d:"Un'antica minaccia torna a colpire Asgard e Londra, mettendo in crisi gli equilibri tra i Nove Regni."},
+{y:2014,t:"La caduta dello S.H.I.E.L.D.",s:1,f:"Captain America: The Winter Soldier",p:"washington",h:["Captain America","Vedova Nera"],d:"L'Hydra si è infiltrata nello S.H.I.E.L.D. e il gruppo scopre che nulla è come sembrava."},
+{y:2014,t:"I Guardiani della Galassia",s:1,f:"Guardians of the Galaxy",p:"xandar",h:[],d:"Un gruppo improvvisato di fuorilegge difende Xandar e svela per la prima volta la portata della minaccia cosmica."},
+{y:2015,t:"L'era di Ultron",s:1,f:"Avengers: Age of Ultron",p:"sokovia",h:["Iron Man","Captain America","Thor","Hulk","Vedova Nera","Occhio di Falco"],d:"Un'intelligenza artificiale nata per proteggere il mondo decide di distruggerlo. Nasce Visione e Sokovia viene sollevata in aria."},
+{y:2016,t:"Civil War",s:1,f:"Captain America: Civil War",p:"lipsia",h:["Iron Man","Captain America","Black Panther","Vedova Nera","Occhio di Falco"],d:"Gli Accordi di Sokovia dividono gli Avengers in due fazioni."},
+{y:2016,t:"Il Dottor Strange",s:1,f:"Doctor Strange",p:"kathmandu",h:["Doctor Strange"],d:"Un chirurgo arrogante scopre le arti mistiche e diventa Stregone Supremo."},
+{y:2017,t:"Ragnarok",s:1,f:"Thor: Ragnarok",p:"asgard",h:["Thor","Hulk"],d:"Asgard viene distrutta ma il suo popolo si salva. Thor capisce che un regno è la sua gente, non il luogo."},
+{y:2018,t:"Il regno di Wakanda",s:1,f:"Black Panther",p:"wakanda",h:["Black Panther"],d:"T'Challa diventa re di una nazione tecnologicamente avanzata e deve decidere se aprirla al mondo."},
+{y:2018,t:"Infinity War",s:1,f:"Avengers: Infinity War",p:"titano",h:["Iron Man","Thor","Hulk","Black Panther","Doctor Strange","Captain America","Vedova Nera"],d:"Thanos raccoglie le Gemme dell'Infinito e con lo schiocco cancella metà della vita nell'universo."},
+{y:2023,t:"Endgame",s:1,f:"Avengers: Endgame",p:"compound",h:["Iron Man","Captain America","Thor","Hulk","Vedova Nera","Occhio di Falco","Captain Marvel"],d:"Cinque anni dopo gli eroi superstiti viaggiano nel tempo per recuperare le Gemme. Tony Stark si sacrifica e Steve passa lo scudo a Sam Wilson."},
+{y:2026,t:"Doomsday",s:2,f:"Avengers: Doomsday (in uscita)",p:"multiverso",h:[],d:"Apre la fase finale della Saga del Multiverso: le linee temporali iniziano a scontrarsi."}
+];
+EV.forEach(function(e,i){e.i=i});
+var YEARS=EV.map(function(e){return e.y}).filter(function(v,i,a){return a.indexOf(v)===i}).sort(function(a,b){return a-b});
+var HEROES=[];EV.forEach(function(e){e.h.forEach(function(h){if(HEROES.indexOf(h)<0)HEROES.push(h)})});
+var S={view:"timeline",yi:YEARS.indexOf(2012),prev:false,hero:null,lvl:"e",sagaF:null,hsel:null};
+var SC={attivo:"#7FD1AE",modificato:"#D5A64A",distrutto:"#D94B45"};
+function $(s){return document.querySelector(s)}
+function pad(n){return String(n+1).padStart(3,"0")}
+function stAt(id,y){var l=PL[id].st||[[0,"attivo"]],r="attivo";l.forEach(function(x){if(y>=x[0])r=x[1]});return r}
+function sagaDot(s){return '<i class="bd" style="background:'+SAGHE[s].c+'"></i>'}
+function evBtn(e){return '<button class="ev" data-e="'+e.i+'"><small class="mono">'+sagaDot(e.s)+e.y+'</small><strong>'+e.t+'</strong><small>'+e.f+'</small></button>'}
+function rowBtn(e){return '<button class="row" data-e="'+e.i+'"><span class="mono">'+e.y+'</span><span>'+e.t+'</span></button>'}
+
+function rTimeline(){
+  var chips='<div class="bar"><button class="chip" data-sf="-1" aria-pressed="'+(S.sagaF===null)+'">Tutte</button>'+SAGHE.map(function(s,i){return '<button class="chip" data-sf="'+i+'" aria-pressed="'+(S.sagaF===i)+'">'+sagaDot(i)+s.n+'</button>'}).join("")+'</div>';
+  var cols=YEARS.map(function(y){
+    var es=EV.filter(function(e){return e.y===y&&(S.sagaF===null||e.s===S.sagaF)});
+    if(!es.length)return "";
+    return '<div class="col"><div class="yr">'+y+'</div><span class="dot"></span>'+es.map(evBtn).join("")+'</div>';
+  }).join("");
+  $("#v-timeline").innerHTML=chips+'<div class="tl" tabindex="0" aria-label="Timeline scorrevole"><div class="tl-in">'+cols+'</div></div><p class="tag">Scorri in orizzontale. Clicca un evento per aprire la scheda.</p>';
+}
+function rSaghe(){
+  $("#v-saghe").innerHTML='<div class="grid">'+SAGHE.map(function(s,i){
+    var es=EV.filter(function(e){return e.s===i});
+    var a=es[0].y,b=es[es.length-1].y;
+    var hs=[];es.forEach(function(e){e.h.forEach(function(h){if(hs.indexOf(h)<0)hs.push(h)})});
+    return '<div class="card" style="border-top:3px solid '+s.c+'"><span class="tag mono">'+a+' – '+b+' · '+es.length+' eventi</span><h3>'+s.n+'</h3><p>'+s.d+'</p><p class="tag">'+(hs.slice(0,6).join(", ")||"Nuovi protagonisti")+'</p><div class="list">'+es.map(rowBtn).join("")+'</div></div>';
+  }).join("")+'</div>';
+}
+function rPers(){
+  var h=S.hsel;
+  var chips='<div class="bar">'+HEROES.map(function(x){return '<button class="chip" data-h="'+x+'" aria-pressed="'+(h===x)+'">'+x+'</button>'}).join("")+'</div>';
+  var body='<p class="tag">Scegli un eroe per ricostruire la storia dal suo punto di vista.</p>';
+  if(h){
+    var es=EV.filter(function(e){return e.h.indexOf(h)>=0});
+    body='<div class="card"><h3>'+h+'</h3><p class="tag">'+es.length+' eventi · dal '+es[0].y+' al '+es[es.length-1].y+'</p><div class="list">'+es.map(rowBtn).join("")+'</div><p><button class="btn pri" id="trace">Traccia il percorso sulla mappa</button></p></div>';
+  }
+  $("#v-personaggi").innerHTML=chips+body;
+}
+
+var LM=null,LG=null;
+function ensureMap(){
+  if(LM)return;
+  LM=L.map("lmap",{worldCopyJump:true,minZoom:2,zoomControl:true}).setView([30,0],2);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{attribution:"© OpenStreetMap © CARTO",maxZoom:8}).addTo(LM);
+  LG=L.layerGroup().addTo(LM);
+}
+function visible(){
+  var y=YEARS[S.yi];
+  var es=EV.filter(function(e){return S.hero?(e.h.indexOf(S.hero)>=0&&e.y<=y):(S.prev?e.y<=y:e.y===y)});
+  return es;
+}
+function rMap(){
+  var y=YEARS[S.yi];
+  $("#yl").textContent=y;$("#sl").value=S.yi;
+  $("#heroBar").innerHTML=S.hero?'<span class="chip" aria-pressed="true">Percorso: '+S.hero+'</span><button class="btn" id="noh">Rimuovi percorso</button>':"";
+  var es=visible();
+  $("#mapinfo").textContent=es.length+" eventi · "+ (S.hero?"percorso fino al "+y:"anno "+y);
+  ensureMap();LG.clearLayers();
+  var byP={};es.forEach(function(e){(byP[e.p]=byP[e.p]||[]).push(e)});
+  Object.keys(PL).forEach(function(k){
+    if(PL[k].t!=="e")return;
+    var l=byP[k];if(!l)return;
+    var cur=l.filter(function(e){return e.y===y}).length>0;
+    var m=L.circleMarker(PL[k].ll,{radius:cur?12:8,color:"#fff",weight:cur?2:1,fillColor:SC[stAt(k,y)],fillOpacity:cur?.95:.5});
+    m.on("click",function(){openPlace(k)});
+    m.bindTooltip(PL[k].n,{direction:"top"});
+    m.addTo(LG);
+  });
+  if(S.hero){
+    var pts=es.map(function(e){return PL[e.p]}).filter(function(p){return p.t==="e"}).map(function(p){return p.ll});
+    if(pts.length>1)L.polyline(pts,{color:"#D94B45",weight:2,dashArray:"6 6"}).addTo(LG);
+    var n=0;es.forEach(function(e){var p=PL[e.p];if(p.t!=="e")return;n++;L.marker(p.ll,{interactive:false,icon:L.divIcon({className:"",html:'<div style="font:500 11px JetBrains Mono;background:#D94B45;color:#fff;border-radius:50%;width:18px;height:18px;text-align:center;line-height:18px;margin:-9px 0 0 10px">'+n+'</div>'})}).addTo(LG)});
+  }
+  drawUni(es,y);
+}
+function drawUni(es,y){
+  var svg='<g stroke="#2a3550" stroke-width="1" fill="none"><path d="M340 280 Q240 200 150 140"/><path d="M340 280 Q440 190 540 120"/><path d="M340 280 Q470 330 560 340"/><path d="M340 280 L340 60" stroke-dasharray="4 5"/></g>';
+  var cnt={e:0};es.forEach(function(e){if(PL[e.p].t==="e")cnt.e++;else cnt[e.p]=(cnt[e.p]||0)+1});
+  function node(id,x,yy,name,c,col,active){
+    return '<g class="node" data-n="'+id+'" tabindex="0" role="button" aria-label="'+name+'"><circle class="c" cx="'+x+'" cy="'+yy+'" r="'+(active?22:15)+'" fill="'+col+'" fill-opacity="'+(active?.9:.35)+'" stroke="'+col+'" stroke-width="2"/><text x="'+x+'" y="'+(yy+40)+'" text-anchor="middle" fill="#E7EAF0" font-size="13" font-family="Inter">'+name+'</text>'+(c?'<text x="'+x+'" y="'+(yy+4)+'" text-anchor="middle" fill="#10131C" font-size="12" font-weight="700" font-family="JetBrains Mono">'+c+'</text>':"")+'</g>';
+  }
+  svg+=node("terra",340,280,"Terra",cnt.e||"",SC.attivo,cnt.e>0);
+  Object.keys(PL).forEach(function(k){var p=PL[k];if(p.t!=="u")return;svg+=node(k,p.xy[0],p.xy[1],p.n,cnt[k]||"",SC[stAt(k,y)],!!cnt[k])});
+  var dots="";for(var i=0;i<40;i++){dots+='<circle cx="'+((i*97)%680)+'" cy="'+((i*53)%520)+'" r="1" fill="#E7EAF0" opacity=".35"/>'}
+  $("#uni").innerHTML=dots+svg;
+}
+
+function openEv(i){
+  var e=EV[i],pl=PL[e.p];
+  var pv=EV[i-1],nx=EV[i+1];
+  $("#dc").innerHTML='<span class="tag mono">'+sagaDot(e.s)+SAGHE[e.s].n+'</span><h2>'+e.t+'</h2><div class="tag mono">'+e.y+' · EVENTO '+pad(i)+'</div><p class="tag">'+e.f+'</p><h4>La trama</h4><p>'+e.d+'</p><h4>Eroi coinvolti</h4><div class="bar">'+(e.h.length?e.h.map(function(h){return '<button class="chip" data-gh="'+h+'">'+h+'</button>'}).join(""):'<span class="tag">Nuovi protagonisti</span>')+'</div><h4>Luogo</h4><p>'+pl.n+' <span class="tag">('+stAt(e.p,e.y)+')</span></p><button class="btn pri" data-gm="'+i+'">Vedi sulla mappa</button><div class="nav2">'+(pv?'<button class="btn" data-e="'+pv.i+'">← '+pv.t+'</button>':"")+(nx?'<button class="btn" data-e="'+nx.i+'">'+nx.t+' →</button>':"")+'</div>';
+  $("#drawer").classList.add("on");
+}
+function openPlace(id){
+  var pl=PL[id],y=YEARS[S.yi];
+  var es=EV.filter(function(e){return e.p===id});
+  $("#dc").innerHTML='<span class="tag mono">LUOGO</span><h2>'+pl.n+'</h2><p class="tag">Stato nel '+y+': <b style="color:'+SC[stAt(id,y)]+'">'+stAt(id,y)+'</b></p><h4>Eventi collegati</h4><div class="list">'+es.map(rowBtn).join("")+'</div>';
+  $("#drawer").classList.add("on");
+}
+function openTerra(){
+  var y=YEARS[S.yi];
+  var es=visible().filter(function(e){return PL[e.p].t==="e"});
+  $("#dc").innerHTML='<span class="tag mono">PIANETA</span><h2>Terra</h2><p class="tag">'+es.length+' eventi nella selezione</p><h4>Eventi</h4><div class="list">'+(es.map(rowBtn).join("")||'<span class="tag">Nessun evento sulla Terra in questo anno.</span>')+'</div><p><button class="btn" id="back">Torna alla mappa della Terra</button></p>';
+  $("#drawer").classList.add("on");
+}
+function goMap(i){
+  var e=EV[i];S.yi=YEARS.indexOf(e.y);show("mappa");
+  var pl=PL[e.p];
+  if(pl.t==="e"){setLvl("e");LM.flyTo(pl.ll,5,{duration:1.2})}else setLvl("u");
+}
+function setLvl(l){
+  S.lvl=l;$("#stage").classList.toggle("u",l==="u");$("#lvl").textContent=l==="u"?"Torna alla Terra":"Universo";
+}
+function show(v){
+  S.view=v;
+  document.querySelectorAll(".view").forEach(function(x){x.classList.add("hidden")});
+  $("#v-"+({timeline:"timeline",saghe:"saghe",personaggi:"personaggi",mappa:"mappa"})[v]).classList.remove("hidden");
+  document.querySelectorAll(".tab").forEach(function(t){t.setAttribute("aria-selected",t.dataset.v===v)});
+  if(v==="timeline")rTimeline();if(v==="saghe")rSaghe();if(v==="personaggi")rPers();
+  if(v==="mappa"){rMap();setTimeout(function(){LM.invalidateSize()},50)}
+  $("#drawer").classList.remove("on");
+}
+var timer=null;
+function stopPlay(){if(timer){clearInterval(timer);timer=null;$("#play").textContent="Play"}}
+document.addEventListener("click",function(ev){
+  var t=ev.target;
+  var b=t.closest("[data-e]");if(b){openEv(+b.dataset.e);return}
+  if(t.closest("[data-v]")){stopPlay();show(t.closest("[data-v]").dataset.v);return}
+  if(t.closest("[data-sf]")){var v=+t.closest("[data-sf]").dataset.sf;S.sagaF=v<0?null:v;rTimeline();return}
+  if(t.closest("[data-h]")){var h=t.closest("[data-h]").dataset.h;S.hsel=S.hsel===h?null:h;rPers();return}
+  if(t.closest("[data-gh]")){S.hsel=t.closest("[data-gh]").dataset.gh;show("personaggi");return}
+  if(t.closest("[data-gm]")){goMap(+t.closest("[data-gm]").dataset.gm);return}
+  if(t.id==="trace"){S.hero=S.hsel;S.yi=YEARS.length-1;S.prev=false;show("mappa");setLvl("e");LM.setView([30,0],2);return}
+  if(t.id==="noh"){S.hero=null;rMap();return}
+  if(t.id==="back"){$("#drawer").classList.remove("on");setLvl("e");return}
+  if(t.id==="dx"){$("#drawer").classList.remove("on");return}
+  if(t.id==="lvl"){setLvl(S.lvl==="e"?"u":"e");return}
+  if(t.id==="play"){
+    if(timer){stopPlay();return}
+    t.textContent="Pausa";
+    if(S.yi>=YEARS.length-1)S.yi=0;
+    rMap();
+    timer=setInterval(function(){if(S.yi>=YEARS.length-1){stopPlay();return}S.yi++;rMap()},1600);return}
+  var n=t.closest(".node");if(n){var id=n.dataset.n;if(id==="terra")openTerra();else openPlace(id)}
+});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape")$("#drawer").classList.remove("on");if((ev.key==="Enter"||ev.key===" ")&&ev.target.classList&&ev.target.classList.contains("node")){ev.preventDefault();ev.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+$("#sl").max=YEARS.length-1;
+$("#sl").addEventListener("input",function(){stopPlay();S.yi=+this.value;rMap()});
+$("#prev").addEventListener("change",function(){S.prev=this.checked;rMap()});
+show("timeline");
+</script>
+</body>
+</html>
