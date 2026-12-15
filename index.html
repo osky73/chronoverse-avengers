@@ -92,7 +92,7 @@ main{max-width:1100px;margin:0 auto;padding:8px 24px 60px}
 .tag{font-size:12px;color:var(--mu)}
 .bio{margin:10px 0 4px}
 #play{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px}
-.lnk{background:none;border:0;color:var(--go);font:inherit;font-size:14px;padding:4px 0;cursor:pointer;text-decoration:underline}
+.lnk{background:none;border:0;color:var(--go);font:inherit;padding:0 0 0 4px;cursor:pointer;text-decoration:underline}
 .btn{background:transparent;border:1px solid var(--bd);border-radius:8px;padding:6px 12px;font-size:14px}
 .btn:hover{border-color:var(--go);color:var(--go)}
 .btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
@@ -255,7 +255,7 @@ function rPers(){
   var body='<p class="tag">Scegli un eroe per ricostruire la storia dal suo punto di vista.</p>';
   if(h){
     var es=EV.filter(function(e){return e.h.indexOf(h)>=0});
-    body='<div class="card"><div class="hh">'+av(h,'lg')+'<h3>'+h+'</h3></div>'+(HB[h]?'<p class="bio">'+HB[h][0]+'</p><p class="more" id="mx" hidden>'+HB[h][1]+'</p><button class="lnk" id="mxb" aria-expanded="false" aria-controls="mx">Altro</button>':'')+'<p class="tag">'+es.length+' eventi · dal '+es[0].y+' al '+es[es.length-1].y+'</p><div class="list">'+es.map(rowBtn).join("")+'</div><p><button class="btn pri" id="trace">Traccia il percorso sulla mappa</button></p></div>';
+    body='<div class="card"><div class="hh">'+av(h,'lg')+'<h3>'+h+'</h3></div>'+(HB[h]?'<p class="bio">'+HB[h][0]+' <button class="lnk" id="mxb" aria-expanded="false">Altro</button></p><p class="more" hidden>'+HB[h][1]+'</p>':'')+'<p class="tag">'+es.length+' eventi · dal '+es[0].y+' al '+es[es.length-1].y+'</p><div class="list">'+es.map(rowBtn).join("")+'</div><p><button class="btn pri" id="trace">Traccia il percorso sulla mappa</button></p></div>';
   }
   $("#v-personaggi").innerHTML=chips+body;
 }
@@ -326,7 +326,7 @@ function drawUni(es,y){
 function openEv(i){
   var e=EV[i],pl=PL[e.p];
   var pv=EV[i-1],nx=EV[i+1];
-  $("#dc").innerHTML='<span class="tag mono">'+sagaDot(e.s)+SAGHE[e.s].n+'</span><h2>'+e.t+'</h2><div class="tag mono">'+e.y+' · EVENTO '+pad(i)+'</div>'+(e.f!==e.t?'<p class="tag">'+e.f+'</p>':'')+'<h4>La trama</h4><p>'+e.d+'</p>'+(e.x?'<p class="more" id="mx" hidden>'+e.x+'</p><button class="lnk" id="mxb" aria-expanded="false" aria-controls="mx">Altro</button>':'')+'<h4>Eroi coinvolti</h4><div class="bar">'+(e.h.length?e.h.map(function(h){return '<button class="chip" data-gh="'+h+'">'+av(h)+h+'</button>'}).join(""):'<span class="tag">Nuovi protagonisti</span>')+'</div><h4>Luogo</h4><p>'+pl.n+' <span class="tag">('+stAt(e.p,e.y)+')</span></p><button class="btn pri" data-gm="'+i+'">Vedi sulla mappa</button><div class="nav2">'+(pv?'<button class="btn" data-e="'+pv.i+'">← '+pv.t+'</button>':"")+(nx?'<button class="btn" data-e="'+nx.i+'">'+nx.t+' →</button>':"")+'</div>';
+  $("#dc").innerHTML='<span class="tag mono">'+sagaDot(e.s)+SAGHE[e.s].n+'</span><h2>'+e.t+'</h2><div class="tag mono">'+e.y+' · EVENTO '+pad(i)+'</div>'+(e.f!==e.t?'<p class="tag">'+e.f+'</p>':'')+'<h4>La trama</h4><p>'+e.d+(e.x?' '+'<button class="lnk" id="mxb" aria-expanded="false">Altro</button>':'')+'</p>'+(e.x?'<p class="more" hidden>'+e.x+'</p>':'')+'<h4>Eroi coinvolti</h4><div class="bar">'+(e.h.length?e.h.map(function(h){return '<button class="chip" data-gh="'+h+'">'+av(h)+h+'</button>'}).join(""):'<span class="tag">Nuovi protagonisti</span>')+'</div><h4>Luogo</h4><p>'+pl.n+' <span class="tag">('+stAt(e.p,e.y)+')</span></p><button class="btn pri" data-gm="'+i+'">Vedi sulla mappa</button><div class="nav2">'+(pv?'<button class="btn" data-e="'+pv.i+'">← '+pv.t+'</button>':"")+(nx?'<button class="btn" data-e="'+nx.i+'">'+nx.t+' →</button>':"")+'</div>';
   $("#drawer").classList.add("on");document.body.classList.add("dopen");
 }
 function sumTxt(list,y){
@@ -471,7 +471,7 @@ function answer(q){
   return '<div class="card">'+txt+'<div class="list">'+es.slice(0,10).map(rowBtn).join("")+'</div></div>';
 }
 $("#askf").addEventListener("submit",function(ev){ev.preventDefault();var q=$("#askq").value.trim();if(!q)return;$("#ans").innerHTML=answer(q)});
-document.addEventListener("click",function(ev){var m=ev.target.closest("#mxb");if(m){var p=m.previousElementSibling,o=p.hidden;p.hidden=!o;m.textContent=o?"Meno":"Altro";m.setAttribute("aria-expanded",o)}});
+document.addEventListener("click",function(ev){var m=ev.target.closest("#mxb");if(m){var p=m.parentElement.nextElementSibling,o=p.hidden;p.hidden=!o;m.textContent=o?"Meno":"Altro";m.setAttribute("aria-expanded",o)}});
 document.addEventListener("click",function(ev){var b=ev.target.closest("[data-q]");if(b){$("#askq").value=b.dataset.q;$("#ans").innerHTML=answer(b.dataset.q)}});
 show("timeline");
 </script>
