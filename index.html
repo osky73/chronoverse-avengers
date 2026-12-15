@@ -174,10 +174,10 @@ newmexico:{n:"Nuovo Messico",t:"e",ll:[32.9,-105.9]},
 newyork:{n:"New York",t:"e",ll:[40.75,-73.98]},
 londra:{n:"Londra",t:"e",ll:[51.5,-0.12]},
 washington:{n:"Washington",t:"e",ll:[38.9,-77.04]},
-sokovia:{n:"Sokovia (luogo di finzione)",t:"e",ll:[46.5,25],st:[[0,"attivo"],[2015,"distrutto"]]},
+sokovia:{n:"Sokovia (finto)",t:"e",ll:[46.5,25],st:[[0,"attivo"],[2015,"distrutto"]]},
 lipsia:{n:"Lipsia",t:"e",ll:[51.4,12.2]},
 kathmandu:{n:"Kathmandu",t:"e",ll:[27.7,85.3]},
-wakanda:{n:"Wakanda (luogo di finzione)",t:"e",ll:[2,30]},
+wakanda:{n:"Wakanda (finto)",t:"e",ll:[2,30]},
 compound:{n:"Complesso Avengers, stato di New York",t:"e",ll:[41.3,-74]},
 sanfrancisco:{n:"San Francisco",t:"e",ll:[37.77,-122.42]},
 budapest:{n:"Budapest",t:"e",ll:[47.5,19.04]},
@@ -328,8 +328,7 @@ function pickPlace(k){
   var here=visible().filter(function(e){return e.p===k});
   var all=EV.filter(function(e){return e.p===k});
   var list=here.length?here:all;
-  var h='<div class="pp"><b>'+esc(pl.n)+'</b><div class="pt">Stato nel '+y+': <span style="color:'+SC[stAt(k,y)]+'">'+stAt(k,y)+'</span></div>'+
-    '<div class="pt">'+(here.length?'Eventi nella selezione':'Eventi collegati')+'</div>'+
+  var h='<div class="pp"><b>'+esc(pl.n)+'</b><div class="pt"><span style="color:'+SC[stAt(k,y)]+'">'+stAt(k,y).charAt(0).toUpperCase()+stAt(k,y).slice(1)+'</span> nel '+y+'</div>'+
     list.map(function(e){return '<button class="row" data-e="'+e.i+'"><span class="mono">'+e.y+'</span><span>'+esc(e.t)+'</span></button>'}).join("")+'</div>';
   LM.setView(pl.ll,Math.max(LM.getZoom(),3),{animate:false});
   var pp=L.popup({closeButton:true,autoPanPadding:[40,40],maxWidth:240,offset:[0,-6]}).setLatLng(pl.ll).setContent(h);
@@ -341,7 +340,7 @@ function pickNode(id){
   if(isT){x=340;yy=280;name="Terra";list=es.filter(function(e){return PL[e.p].t==="e"});}
   else{var p=PL[id];x=p.xy[0];yy=p.xy[1];name=p.n;state=stAt(id,y);list=es.filter(function(e){return e.p===id});if(!list.length)list=EV.filter(function(e){return e.p===id})}
   S.usel=id;
-  var h='<button class="upx" id="upx" aria-label="Chiudi">×</button><b>'+esc(name)+'</b>'+(isT?'':'<div class="pt">Stato nel '+y+': <span style="color:'+SC[state]+'">'+state+'</span></div>')+'<div class="pt">'+(list.length?(isT?'Eventi sulla Terra nella selezione':'Eventi collegati'):'Nessun evento nella selezione')+'</div>'+list.map(function(e){return '<button class="row" data-e="'+e.i+'"><span class="mono">'+e.y+'</span><span>'+esc(e.t)+'</span></button>'}).join("")+(isT?'<button class="btn" id="back2" style="margin-top:8px;width:100%">Torna alla mappa della Terra</button>':'');
+  var h='<button class="upx" id="upx" aria-label="Chiudi">×</button><b>'+esc(name)+'</b>'+(isT?'':'<div class="pt"><span style="color:'+SC[state]+'">'+state.charAt(0).toUpperCase()+state.slice(1)+'</span> nel '+y+'</div>')+(list.length?'':'<div class="pt">Nessun evento nella selezione</div>')+list.map(function(e){return '<button class="row" data-e="'+e.i+'"><span class="mono">'+e.y+'</span><span>'+esc(e.t)+'</span></button>'}).join("")+(isT?'<button class="btn" id="back2" style="margin-top:8px;width:100%">Torna alla mappa della Terra</button>':'');
   var el=$("#upop");el.innerHTML=h;el.hidden=false;
   var lx=Math.min(78,Math.max(22,x/680*100)),top=yy/520*100;
   el.style.left=lx+"%";
