@@ -12,7 +12,7 @@
 <style>
 :root{--bg:#10131C;--sf:#1B2231;--sf2:#232C40;--tx:#E7EAF0;--mu:#9AA3B5;--ac:#D94B45;--go:#D5A64A;--bd:rgba(231,234,240,.12);--s0:#8FA3C7;--s1:#D5A64A;--s2:#9B8CF0;--ok:#7FD1AE}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,sans-serif;line-height:1.6}
+html,body{margin:0;background:var(--bg) radial-gradient(1200px 500px at 85% -10%,rgba(217,75,69,.18),transparent 60%),radial-gradient(900px 500px at 0% 20%,rgba(213,166,74,.10),transparent 60%);background-attachment:fixed;color:var(--tx);font-family:Inter,system-ui,sans-serif;line-height:1.6}
 h1,h2,h3{font-family:"Space Grotesk",sans-serif;margin:0;line-height:1.15}
 .mono{font-family:"JetBrains Mono",monospace}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -23,9 +23,16 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 .tab{background:transparent;border:1px solid var(--bd);border-radius:8px;padding:6px 14px;font-size:14px}
 .tab:hover{border-color:var(--mu)}
 .tab[aria-selected=true]{background:var(--ac);border-color:var(--ac);color:#fff}
-.hero{padding:56px 24px 28px;max-width:1100px;margin:0 auto}
+.hero{position:relative;padding:56px 24px 28px;background-image:linear-gradient(rgba(231,234,240,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(231,234,240,.04) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);max-width:1100px;margin:0 auto}
 .hero p.k{color:var(--go);font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 10px}
-.hero h1{font-size:clamp(30px,5vw,52px);max-width:780px}
+.hero h1{font-size:clamp(30px,5vw,52px);max-width:780px;text-shadow:0 0 40px rgba(217,75,69,.35)}
+.sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;max-width:1100px;margin:0 auto 20px;padding:0 24px}
+.sel button{text-align:left;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
+.sel button:hover{border-color:var(--go);box-shadow:0 0 24px rgba(213,166,74,.15)}
+.sel b{display:block;font-family:'Space Grotesk';font-size:17px}
+.sel span{color:var(--mu);font-size:13px}
+.bnav{display:none}
+.dot{box-shadow:0 0 12px var(--go)}
 .hero p.s{color:var(--mu);max-width:620px;margin:14px 0 0}
 main{max-width:1100px;margin:0 auto;padding:8px 24px 60px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
@@ -76,7 +83,7 @@ main{max-width:1100px;margin:0 auto;padding:8px 24px 60px}
 footer{max-width:1100px;margin:0 auto;padding:20px 24px 40px;color:var(--mu);font-size:12px;border-top:1px solid var(--bd)}
 .leaflet-container{background:#0b0e15;font-family:Inter,sans-serif}
 .hidden{display:none}
-@media(max-width:760px){header{padding:10px 14px}.hero{padding:32px 16px 16px}main{padding:8px 14px 40px}.stage{height:420px}#drawer{top:auto;height:62vh;width:100%;border-left:0;border-top:1px solid var(--bd);transform:translateY(105%);border-radius:16px 16px 0 0}#drawer.on{transform:none}}
+@media(max-width:760px){.sel{display:none}header nav{display:none}.bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(16,19,28,.96);border-top:1px solid var(--bd)}.bnav button{flex:1;background:transparent;border:0;padding:12px 4px;font-size:13px}.bnav button[aria-selected=true]{color:var(--ac)}main{padding-bottom:80px}header{padding:10px 14px}.hero{padding:32px 16px 16px}main{padding:8px 14px 40px}.stage{height:420px}#drawer{top:auto;height:62vh;width:100%;border-left:0;border-top:1px solid var(--bd);transform:translateY(105%);border-radius:16px 16px 0 0}#drawer.on{transform:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -95,6 +102,7 @@ footer{max-width:1100px;margin:0 auto;padding:20px 24px 40px;color:var(--mu);fon
   <h1>Ogni evento cambia il destino dell'universo</h1>
   <p class="s">Segui la storia degli Avengers anno per anno, per grandi capitoli, dal punto di vista di ogni eroe o sulla mappa dei luoghi. Quattro viste, gli stessi dati.</p>
 </section>
+<div class="sel"><button data-v="timeline"><b>Timeline</b><span>Anno per anno</span></button><button data-v="saghe"><b>Saghe</b><span>Per grandi capitoli</span></button><button data-v="personaggi"><b>Personaggi</b><span>Dal punto di vista di un eroe</span></button><button data-v="mappa"><b>Mappa</b><span>Terra e universo</span></button></div>
 <main>
   <div id="v-timeline" class="view"></div>
   <div id="v-saghe" class="view hidden"></div>
@@ -112,6 +120,7 @@ footer{max-width:1100px;margin:0 auto;padding:20px 24px 40px;color:var(--mu);fon
     <div class="leg"><span><i class="bd" style="background:#7FD1AE"></i>Attivo</span><span><i class="bd" style="background:#D5A64A"></i>Modificato</span><span><i class="bd" style="background:#D94B45"></i>Distrutto</span><span id="mapinfo"></span></div>
   </div>
 </main>
+<nav class="bnav"><button data-v="timeline">Timeline</button><button data-v="saghe">Saghe</button><button data-v="personaggi">Personaggi</button><button data-v="mappa">Mappa</button></nav>
 <aside id="drawer" aria-live="polite"><button class="x" id="dx" aria-label="Chiudi">×</button><div id="dc"></div></aside>
 <footer>Progetto non ufficiale e a scopo divulgativo. Nomi e personaggi appartengono ai rispettivi proprietari. I luoghi di finzione (Sokovia, Wakanda) hanno una posizione puramente indicativa sulla mappa. Mappa: © OpenStreetMap, © CARTO.</footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -271,7 +280,7 @@ function show(v){
   S.view=v;
   document.querySelectorAll(".view").forEach(function(x){x.classList.add("hidden")});
   $("#v-"+({timeline:"timeline",saghe:"saghe",personaggi:"personaggi",mappa:"mappa"})[v]).classList.remove("hidden");
-  document.querySelectorAll(".tab").forEach(function(t){t.setAttribute("aria-selected",t.dataset.v===v)});
+  document.querySelectorAll(".tab,.bnav button").forEach(function(t){t.setAttribute("aria-selected",t.dataset.v===v)});
   if(v==="timeline")rTimeline();if(v==="saghe")rSaghe();if(v==="personaggi")rPers();
   if(v==="mappa"){rMap();setTimeout(function(){LM.invalidateSize()},50)}
   $("#drawer").classList.remove("on");
