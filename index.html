@@ -157,7 +157,6 @@ footer{max-width:1100px;margin:0 auto;padding:20px 24px 40px;color:var(--mu);fon
       <span class="yl" id="yl"></span>
       <input type="range" id="sl" min="0" value="0" aria-label="Anno">
       <label class="tag"><input type="checkbox" id="prev"> Includi anni precedenti</label>
-      <button class="btn" id="lvl">Universo</button>
     </div>
     <div class="bar" id="heroBar"></div>
     <div class="stage" id="stage"><div id="lmap"></div><div id="upop" class="upop" hidden></div><svg id="uni" viewBox="0 0 680 520" role="img" aria-label="Schema dell'universo"></svg></div>
@@ -381,13 +380,19 @@ function goMap(i){
   var pl=PL[e.p];
   if(pl.t==="e"){setLvl("e");LM.flyTo(pl.ll,5,{duration:1.2})}else setLvl("u");
 }
+function autoLvl(){
+  var y=YEARS[S.yi],cur=EV.filter(function(e){return e.y===y&&(!S.hero||e.h.indexOf(S.hero)>=0)});
+  if(!cur.length)return;
+  var u=cur.some(function(e){return PL[e.p].t==="u"}),t=u?"u":"e";
+  if(t!==S.lvl)setLvl(t);
+}
 var lock=0;
 function toUni(){var t=Date.now();if(t<lock||S.lvl==="u")return;lock=t+900;setLvl("u")}
 function toEarth(){var t=Date.now();if(t<lock||S.lvl==="e")return;lock=t+900;setLvl("e")}
 function setLvl(l){
   S.usel=null;var up=$("#upop");if(up)up.hidden=true;
   if(l==="e"&&LM&&LM.getZoom()<2)LM.setView([30,0],2,{animate:false});
-  S.lvl=l;$("#stage").classList.toggle("u",l==="u");$("#lvl").textContent=l==="u"?"Torna alla Terra":"Universo";
+  S.lvl=l;$("#stage").classList.toggle("u",l==="u");
 }
 function show(v){
   S.view=v;
@@ -413,13 +418,12 @@ document.addEventListener("click",function(ev){
   if(t.id==="noh"){S.hero=null;rMap();return}
   if(t.id==="back"){$("#drawer").classList.remove("on");document.body.classList.remove("dopen");setLvl("e");return}
   if(t.id==="dx"){$("#drawer").classList.remove("on");document.body.classList.remove("dopen");return}
-  if(t.id==="lvl"){setLvl(S.lvl==="e"?"u":"e");return}
   if(t.id==="play"){
     if(timer){stopPlay();return}
     t.innerHTML=ICZ;t.setAttribute("aria-label","Metti in pausa");
     if(S.yi>=YEARS.length-1)S.yi=0;
-    rMap();
-    timer=setInterval(function(){if(S.yi>=YEARS.length-1){stopPlay();return}S.yi++;rMap()},1600);return}
+    rMap();autoLvl();
+    timer=setInterval(function(){if(S.yi>=YEARS.length-1){stopPlay();return}S.yi++;rMap();autoLvl()},1600);return}
   if(t.id==="upx"){closeNode();return}
   if(t.id==="back2"){closeNode();setLvl("e");return}
   var n=t.closest(".node");if(n){pickNode(n.dataset.n);return}
@@ -433,8 +437,8 @@ u.addEventListener("touchstart",function(e){if(e.touches.length===2)d0=dist(e.to
 u.addEventListener("touchmove",function(e){if(e.touches.length===2&&d0&&dist(e.touches)>d0*1.35){d0=0;toEarth()}},{passive:true});
 })();
 $("#sl").max=YEARS.length-1;
-$("#sl").addEventListener("input",function(){stopPlay();S.yi=+this.value;rMap()});
-$("#prev").addEventListener("change",function(){S.prev=this.checked;rMap()});
+$("#sl").addEventListener("input",function(){stopPlay();S.yi=+this.value;rMap();autoLvl()});
+$("#prev").addEventListener("change",function(){S.prev=this.checked;rMap();autoLvl()});
 
 function nz(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
 var AL={"spiderman":"spider man","ironman":"iron man","antman":"ant man","vedova":"vedova nera","falco":"occhio di falco","cap":"captain america","panther":"black panther","strange":"doctor strange","dottor strange":"doctor strange","guardiani":"star lord gamora drax rocket groot","scarlet":"scarlet witch","bucky":"winter soldier","wanda":"scarlet witch","yelena":"yelena belova","peter parker":"spider man","tony stark":"iron man","steve rogers":"captain america","natasha":"vedova nera","thanos":"infinity war","ultron":"ultron"};
