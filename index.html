@@ -44,6 +44,13 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 .xb{background:transparent;border:0;color:inherit;font-size:18px;line-height:1;margin-left:8px;padding:0 2px;cursor:pointer;opacity:.8}
 .xb:hover{opacity:1;color:var(--ac)}
 @media(min-width:900px){body.dopen header,body.dopen .hero,body.dopen .sel,body.dopen .ask,body.dopen main,body.dopen footer{margin-right:420px;max-width:none}body.dopen header{margin-right:0;padding-right:444px}}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--sf);color:var(--tx);box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.leaflet-popup-content{margin:12px 14px;font-family:Inter,sans-serif}
+.leaflet-container a.leaflet-popup-close-button{color:var(--mu)}
+.pp b{font-family:'Space Grotesk';font-size:16px;display:block;margin-bottom:2px}
+.pp .pt{font-size:12px;color:var(--mu);margin:4px 0}
+.pp .row{margin-top:4px;padding:6px 10px;font-size:13px}
+.hit{cursor:pointer}
 .bnav{display:none}
 .av{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font:500 11px 'JetBrains Mono';color:#10131C;margin-right:8px;flex:none;vertical-align:middle}
 .av.lg{width:64px;height:64px;font-size:22px;margin:0 14px 0 0}
@@ -198,7 +205,7 @@ EV.sort(function(a,b){return a.y-b.y});
 EV.forEach(function(e,i){e.i=i});
 var YEARS=EV.map(function(e){return e.y}).filter(function(v,i,a){return a.indexOf(v)===i}).sort(function(a,b){return a-b});
 var HEROES=[];EV.forEach(function(e){e.h.forEach(function(h){if(HEROES.indexOf(h)<0)HEROES.push(h)})});
-var S={view:"timeline",yi:YEARS.indexOf(2012),prev:false,hero:null,lvl:"e",sagaF:null,hsel:null};
+var S={view:"timeline",yi:YEARS.indexOf(2012),prev:false,hero:null,lvl:"e",sagaF:null,hsel:null,sel:null};
 var SC={attivo:"#7FD1AE",modificato:"#D5A64A",distrutto:"#D94B45"};
 var HC={"Iron Man":["IM","#D94B45"],"Captain America":["CA","#6FA3E0"],"Thor":["TH","#E8C25B"],"Hulk":["HK","#7FD1AE"],"Vedova Nera":["VN","#B58BE8"],"Occhio di Falco":["OF","#9AA3B5"],"Black Panther":["BP","#8E7CC3"],"Doctor Strange":["DS","#E08A4B"],"Captain Marvel":["CM","#E56B9A"],"Spider-Man":["SM","#E5484D"],"Star-Lord":["SL","#D9A441"],"Gamora":["GA","#4FB286"],"Drax":["DX","#B5603C"],"Rocket":["RK","#C98B5A"],"Groot":["GR","#8DB360"],"Mantis":["MT","#7FC8C0"],"Nebula":["NB","#5B7FD6"],"Ant-Man":["AM","#C9483F"],"Falcon":["FL","#C2C7D1"],"Winter Soldier":["WS","#7E8794"],"Scarlet Witch":["SW","#C23B6B"],"Visione":["VS","#7ED1A0"],"Yelena Belova":["YB","#E0C7A0"],"Red Guardian":["RG","#B5453A"],"U.S. Agent":["UA","#5E8FD0"],"Ghost":["GH","#A8E0E8"],"Taskmaster":["TM","#6B7280"],"Sentry":["SE","#F0D060"],"War Machine":["WM","#8D96A5"]};
 function av(n,c){var h=HC[n]||[n.slice(0,2).toUpperCase(),"#9AA3B5"];return '<span class="av'+(c?' '+c:'')+'" style="background:'+h[1]+'" aria-hidden="true">'+h[0]+'</span>'}
@@ -243,6 +250,7 @@ function ensureMap(){
   LM=L.map("lmap",{worldCopyJump:true,minZoom:1,zoomControl:true}).setView([30,0],2);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors",maxZoom:8,className:"dk"}).addTo(LM);
   LG=L.layerGroup().addTo(LM);
+  LM.on("popupclose",function(){if(S.sel){S.sel=null;rMap(true)}});
   LM.on("zoomend",function(){if(LM.getZoom()<=1)toUni()});
   $("#lmap").addEventListener("wheel",function(e){if(e.deltaY>0&&LM.getZoom()<=1)toUni()},{passive:true});
 }
@@ -251,8 +259,9 @@ function visible(){
   var es=EV.filter(function(e){return S.hero?(e.h.indexOf(S.hero)>=0&&e.y<=y):(S.prev?e.y<=y:e.y===y)});
   return es;
 }
-function rMap(){
+function rMap(keep){
   var y=YEARS[S.yi];
+  if(!keep&&LM){LM.closePopup();S.sel=null}
   $("#yl").textContent=y;$("#sl").value=S.yi;
   $("#heroBar").innerHTML=S.hero?'<span class="chip" aria-pressed="true">Percorso: '+av(S.hero)+S.hero+'<button id="noh" class="xb" aria-label="Rimuovi il percorso di '+S.hero+'" title="Rimuovi percorso">×</button></span>':"";
   var es=visible();
@@ -263,9 +272,9 @@ function rMap(){
     if(PL[k].t!=="e")return;
     var l=byP[k];if(!l)return;
     var cur=l.filter(function(e){return e.y===y}).length>0;
-    var m=L.circleMarker(PL[k].ll,{radius:cur?12:8,color:"#fff",weight:cur?2:1,fillColor:SC[stAt(k,y)],fillOpacity:cur?.95:.5});
-    m.on("click",function(){openPlace(k)});
-    m.bindTooltip(PL[k].n,{direction:"top"});
+    var sel=S.sel===k;
+    L.circleMarker(PL[k].ll,{radius:22,stroke:false,fillColor:"#fff",fillOpacity:0,className:"hit"}).on("click",function(){pickPlace(k)}).addTo(LG);
+    var m=L.circleMarker(PL[k].ll,{radius:sel?13:(cur?11:8),color:sel?"#D5A64A":"#fff",weight:sel?4:(cur?2:1),fillColor:SC[stAt(k,y)],fillOpacity:cur?.95:.55,interactive:false});
     m.addTo(LG);
   });
   if(S.hero){
@@ -292,6 +301,17 @@ function openEv(i){
   var pv=EV[i-1],nx=EV[i+1];
   $("#dc").innerHTML='<span class="tag mono">'+sagaDot(e.s)+SAGHE[e.s].n+'</span><h2>'+e.t+'</h2><div class="tag mono">'+e.y+' · EVENTO '+pad(i)+'</div><p class="tag">'+e.f+'</p><h4>La trama</h4><p>'+e.d+'</p><h4>Eroi coinvolti</h4><div class="bar">'+(e.h.length?e.h.map(function(h){return '<button class="chip" data-gh="'+h+'">'+av(h)+h+'</button>'}).join(""):'<span class="tag">Nuovi protagonisti</span>')+'</div><h4>Luogo</h4><p>'+pl.n+' <span class="tag">('+stAt(e.p,e.y)+')</span></p><button class="btn pri" data-gm="'+i+'">Vedi sulla mappa</button><div class="nav2">'+(pv?'<button class="btn" data-e="'+pv.i+'">← '+pv.t+'</button>':"")+(nx?'<button class="btn" data-e="'+nx.i+'">'+nx.t+' →</button>':"")+'</div>';
   $("#drawer").classList.add("on");document.body.classList.add("dopen");
+}
+function pickPlace(k){
+  var y=YEARS[S.yi],pl=PL[k];S.sel=k;
+  var here=visible().filter(function(e){return e.p===k});
+  var all=EV.filter(function(e){return e.p===k});
+  var list=here.length?here:all;
+  var h='<div class="pp"><b>'+esc(pl.n)+'</b><div class="pt">Stato nel '+y+': <span style="color:'+SC[stAt(k,y)]+'">'+stAt(k,y)+'</span></div>'+
+    '<div class="pt">'+(here.length?'Eventi nella selezione':'Eventi collegati')+'</div>'+
+    list.map(function(e){return '<button class="row" data-e="'+e.i+'"><span class="mono">'+e.y+'</span><span>'+esc(e.t)+'</span></button>'}).join("")+'</div>';
+  L.popup({closeButton:true,autoPanPadding:[30,30],maxWidth:260,offset:[0,-6]}).setLatLng(pl.ll).setContent(h).openOn(LM);
+  rMap(true);
 }
 function openPlace(id){
   var pl=PL[id],y=YEARS[S.yi];
