@@ -58,6 +58,9 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 .upop .row{margin-top:4px;padding:6px 10px;font-size:13px}
 .upx{position:absolute;top:8px;right:8px;background:transparent;border:0;color:var(--mu);font-size:18px;line-height:1;cursor:pointer}
 .stage:not(.u) .upop{display:none}
+@keyframes tw{0%,100%{opacity:.25}50%{opacity:1}}
+.tw{animation:tw 3.5s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.tw{animation:none}}
 .bnav{display:none}
 .av{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font:500 11px 'JetBrains Mono';color:#10131C;margin-right:8px;flex:none;vertical-align:middle}
 .av.lg{width:64px;height:64px;font-size:22px;margin:0 14px 0 0}
@@ -291,6 +294,16 @@ function rMap(keep){
   }
   drawUni(es,y);
 }
+function uniBg(){
+  var o='<defs><radialGradient id="nb1"><stop offset="0" stop-color="#D94B45" stop-opacity=".30"/><stop offset="1" stop-color="#D94B45" stop-opacity="0"/></radialGradient><radialGradient id="nb2"><stop offset="0" stop-color="#4F7BD9" stop-opacity=".26"/><stop offset="1" stop-color="#4F7BD9" stop-opacity="0"/></radialGradient><radialGradient id="nb3"><stop offset="0" stop-color="#9B8CF0" stop-opacity=".22"/><stop offset="1" stop-color="#9B8CF0" stop-opacity="0"/></radialGradient>'+
+  '<radialGradient id="pa" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#F0C98A"/><stop offset="1" stop-color="#7A4A2B"/></radialGradient><radialGradient id="pb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#9FD0E8"/><stop offset="1" stop-color="#2B4F7A"/></radialGradient><radialGradient id="pc" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#E08A8A"/><stop offset="1" stop-color="#6B2B3A"/></radialGradient></defs>';
+  o+='<g pointer-events="none"><ellipse cx="110" cy="440" rx="280" ry="150" fill="url(#nb1)"/><ellipse cx="580" cy="170" rx="260" ry="150" fill="url(#nb2)"/><ellipse cx="330" cy="500" rx="220" ry="90" fill="url(#nb3)"/>';
+  var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+  for(var i=0;i<120;i++){var r=rnd()<.12?1.5:(rnd()<.5?1:.6);o+='<circle class="'+(i%4===0?'tw':'')+'" style="animation-delay:'+(rnd()*4).toFixed(1)+'s" cx="'+(rnd()*680).toFixed(0)+'" cy="'+(rnd()*520).toFixed(0)+'" r="'+r+'" fill="#E7EAF0" opacity="'+(.25+rnd()*.6).toFixed(2)+'"/>'}
+  o+='<g fill="none" stroke="#E7EAF0" stroke-opacity=".07"><ellipse cx="340" cy="280" rx="130" ry="52" transform="rotate(-12 340 280)"/><ellipse cx="340" cy="280" rx="230" ry="95" transform="rotate(-12 340 280)"/><ellipse cx="340" cy="280" rx="320" ry="140" transform="rotate(-12 340 280)"/></g>';
+  o+='<g><circle cx="70" cy="445" r="28" fill="url(#pa)"/><ellipse cx="70" cy="445" rx="46" ry="9" fill="none" stroke="#F0C98A" stroke-opacity=".6" stroke-width="2" transform="rotate(-18 70 445)"/><circle cx="625" cy="458" r="17" fill="url(#pb)"/><circle cx="262" cy="478" r="9" fill="url(#pc)"/><circle cx="470" cy="36" r="11" fill="url(#pb)"/><circle cx="640" cy="40" r="6" fill="url(#pa)"/><circle cx="30" cy="60" r="7" fill="url(#pc)"/></g></g>';
+  return o;
+}
 function drawUni(es,y){
   var svg='<g stroke="#2a3550" stroke-width="1" fill="none"><path d="M340 280 Q240 200 150 140"/><path d="M340 280 Q440 190 540 120"/><path d="M340 280 Q470 330 560 340"/><path d="M340 280 L340 60" stroke-dasharray="4 5"/></g>';
   var cnt={e:0};es.forEach(function(e){if(PL[e.p].t==="e")cnt.e++;else cnt[e.p]=(cnt[e.p]||0)+1});
@@ -301,7 +314,7 @@ function drawUni(es,y){
   svg+=node("terra",340,280,"Terra",cnt.e||"",SC.attivo,cnt.e>0);
   Object.keys(PL).forEach(function(k){var p=PL[k];if(p.t!=="u")return;svg+=node(k,p.xy[0],p.xy[1],p.n,cnt[k]||"",SC[stAt(k,y)],!!cnt[k])});
   var dots="";for(var i=0;i<40;i++){dots+='<circle cx="'+((i*97)%680)+'" cy="'+((i*53)%520)+'" r="1" fill="#E7EAF0" opacity=".35"/>'}
-  $("#uni").innerHTML=dots+svg;
+  $("#uni").innerHTML=uniBg()+svg;
 }
 
 function openEv(i){
