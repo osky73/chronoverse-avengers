@@ -32,6 +32,15 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 .sel button:hover{border-color:var(--go);box-shadow:0 0 24px rgba(213,166,74,.15)}
 .sel b{display:block;font-family:'Space Grotesk';font-size:17px}
 .sel span{color:var(--mu);font-size:13px}
+.ask{max-width:1100px;margin:0 auto 18px;padding:0 24px}
+.ask form{display:flex;gap:8px}
+.ask input{flex:1;min-width:0;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;color:var(--tx);font:inherit}
+.ask input:focus{outline:2px solid var(--go);outline-offset:1px}
+.ask .btn{padding:0 18px}
+#ans{margin-top:10px}
+#ans .card{padding:14px 16px}
+#ans p{margin:0 0 8px;color:var(--tx)}
+.ex{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .bnav{display:none}
 .av{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font:500 11px 'JetBrains Mono';color:#10131C;margin-right:8px;flex:none;vertical-align:middle}
 .av.lg{width:64px;height:64px;font-size:22px;margin:0 14px 0 0}
@@ -109,6 +118,11 @@ footer{max-width:1100px;margin:0 auto;padding:20px 24px 40px;color:var(--mu);fon
   <p class="s">Segui la storia degli Avengers anno per anno, per grandi capitoli, dal punto di vista di ogni eroe o sulla mappa dei luoghi. Quattro viste, gli stessi dati.</p>
 </section>
 <div class="sel"><button data-v="timeline"><b>Timeline</b><span>Anno per anno</span></button><button data-v="saghe"><b>Saghe</b><span>Per grandi capitoli</span></button><button data-v="personaggi"><b>Personaggi</b><span>Dal punto di vista di un eroe</span></button><button data-v="mappa"><b>Mappa</b><span>Terra e universo</span></button></div>
+<section class="ask" aria-label="Fai una domanda">
+<form id="askf"><input id="askq" type="text" autocomplete="off" placeholder="Fai una domanda, per esempio: Dove appare Spider-Man? Cosa succede nel 2018?" aria-label="Domanda"><button class="btn pri" type="submit">Chiedi</button></form>
+<div class="ex"><button class="chip" data-q="Dove appare Spider-Man?">Dove appare Spider-Man?</button><button class="chip" data-q="Cosa succede nel 2018?">Cosa succede nel 2018?</button><button class="chip" data-q="Chi sono i Guardiani della Galassia?">I Guardiani della Galassia</button><button class="chip" data-q="Cosa succede a New York?">Cosa succede a New York?</button></div>
+<div id="ans" aria-live="polite"></div>
+</section>
 <main>
   <div id="v-timeline" class="view"></div>
   <div id="v-saghe" class="view hidden"></div>
@@ -330,6 +344,39 @@ document.addEventListener("keydown",function(ev){if(ev.key==="Escape")$("#drawer
 $("#sl").max=YEARS.length-1;
 $("#sl").addEventListener("input",function(){stopPlay();S.yi=+this.value;rMap()});
 $("#prev").addEventListener("change",function(){S.prev=this.checked;rMap()});
+
+function nz(t){return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
+var AL={"spiderman":"spider man","ironman":"iron man","antman":"ant man","vedova":"vedova nera","falco":"occhio di falco","cap":"captain america","panther":"black panther","strange":"doctor strange","dottor strange":"doctor strange","guardiani":"star lord gamora drax rocket groot","scarlet":"scarlet witch","bucky":"winter soldier","wanda":"scarlet witch","yelena":"yelena belova","peter parker":"spider man","tony stark":"iron man","steve rogers":"captain america","natasha":"vedova nera","thanos":"infinity war","ultron":"ultron"};
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function answer(q){
+  var n=nz(q),n0=n,out="",es=[],txt="";
+  Object.keys(AL).forEach(function(k){if((" "+n+" ").indexOf(" "+k+" ")>=0)n+=" "+AL[k]});
+  var hs=HEROES.filter(function(h){return n.indexOf(nz(h))>=0});
+  var ym=q.match(/\b(19|20)\d\d\b/);
+  var sg=-1;SAGHE.forEach(function(x,i){var w=nz(x.n).replace("saga del ","").replace("saga","").trim();if(w&&n0.indexOf(w)>=0)sg=i});
+  var pls=Object.keys(PL).filter(function(k){var w=nz(PL[k].n.split(" (")[0].split(",")[0]);return w.length>3&&n.indexOf(w)>=0});
+  if(hs.length){
+    hs.slice(0,3).forEach(function(h){
+      var l=EV.filter(function(e){return e.h.indexOf(h)>=0});
+      if(l.length){txt+="<p><b>"+esc(h)+"</b> compare in "+l.length+" eventi, dal "+l[0].y+" al "+l[l.length-1].y+".</p>"}
+      l.forEach(function(e){if(es.indexOf(e)<0)es.push(e)});
+    });
+  }
+  if(ym){var y=+ym[0];var l=EV.filter(function(e){return e.y===y});if(hs.length){var f=es.filter(function(e){return e.y===y});txt=f.length?"<p>Nel "+y+", "+esc(hs[0])+" compare in: "+f.map(function(e){return esc(e.t)}).join(', ')+".</p>":"<p>Nel "+y+" "+esc(hs[0])+" non compare in nessun evento dei dati del sito.</p>";es=f}else{txt+="<p>Nel "+y+": "+(l.length?l.length+" eventi.":"nessun evento nei dati del sito.")+"</p>";es=l}}
+  if(sg>=0&&!hs.length&&!ym){es=EV.filter(function(e){return e.s===sg});txt+="<p><b>"+esc(SAGHE[sg].n)+"</b>: "+esc(SAGHE[sg].d)+"</p>"}
+  if(pls.length&&!hs.length&&!ym){es=EV.filter(function(e){return pls.indexOf(e.p)>=0});txt+="<p>Eventi collegati a questo luogo: "+es.length+".</p>"}
+  if(!es.length){
+    var tk=n.split(" ").filter(function(w){return w.length>3&&["dove","cosa","come","quando","perche","chi","sono","succede","appare","film","della","delle","degli","nella","nelle","quale","quali"].indexOf(w)<0});
+    var sc=EV.map(function(e){var hay=nz(e.t+" "+e.f+" "+e.d);var p=0;tk.forEach(function(w){if(hay.indexOf(w)>=0)p++});return [p,e]}).filter(function(x){return x[0]>0}).sort(function(a,b){return b[0]-a[0]}).slice(0,6);
+    es=sc.map(function(x){return x[1]});
+    if(es.length)txt="<p>Ho trovato questi eventi che c'entrano con la tua domanda:</p>";
+  }
+  if(!es.length)return '<div class="card"><p>Non ho trovato una risposta nei dati del sito. Prova con il nome di un personaggio, un anno, una saga o un luogo.</p></div>';
+  if(es.length===1&&!txt)txt="<p>"+esc(es[0].d)+"</p>";
+  return '<div class="card">'+txt+'<div class="list">'+es.slice(0,10).map(rowBtn).join("")+'</div></div>';
+}
+$("#askf").addEventListener("submit",function(ev){ev.preventDefault();var q=$("#askq").value.trim();if(!q)return;$("#ans").innerHTML=answer(q)});
+document.addEventListener("click",function(ev){var b=ev.target.closest("[data-q]");if(b){$("#askq").value=b.dataset.q;$("#ans").innerHTML=answer(b.dataset.q)}});
 show("timeline");
 </script>
 </body>
