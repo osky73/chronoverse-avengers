@@ -139,7 +139,7 @@ footer{max-width:1100px;margin:0 auto;padding:20px 24px 40px;color:var(--mu);fon
     </div>
     <div class="bar" id="heroBar"></div>
     <div class="stage" id="stage"><div id="lmap"></div><svg id="uni" viewBox="0 0 680 520" role="img" aria-label="Schema dell'universo"></svg></div>
-    <div class="leg"><span><i class="bd" style="background:#7FD1AE"></i>Attivo</span><span><i class="bd" style="background:#D5A64A"></i>Modificato</span><span><i class="bd" style="background:#D94B45"></i>Distrutto</span><span id="mapinfo"></span></div>
+    <div class="leg"><span><i class="bd" style="background:#7FD1AE"></i>Attivo</span><span><i class="bd" style="background:#D5A64A"></i>Modificato</span><span><i class="bd" style="background:#D94B45"></i>Distrutto</span><span id="mapinfo"></span><span>Rimpicciolisci la mappa per passare all'universo, ingrandisci per tornare.</span></div>
   </div>
 </main>
 <nav class="bnav"><button data-v="timeline">Timeline</button><button data-v="saghe">Saghe</button><button data-v="personaggi">Personaggi</button><button data-v="mappa">Mappa</button></nav>
@@ -239,9 +239,11 @@ function rPers(){
 var LM=null,LG=null;
 function ensureMap(){
   if(LM)return;
-  LM=L.map("lmap",{worldCopyJump:true,minZoom:2,zoomControl:true}).setView([30,0],2);
+  LM=L.map("lmap",{worldCopyJump:true,minZoom:1,zoomControl:true}).setView([30,0],2);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors",maxZoom:8,className:"dk"}).addTo(LM);
   LG=L.layerGroup().addTo(LM);
+  LM.on("zoomend",function(){if(LM.getZoom()<=1)toUni()});
+  $("#lmap").addEventListener("wheel",function(e){if(e.deltaY>0&&LM.getZoom()<=1)toUni()},{passive:true});
 }
 function visible(){
   var y=YEARS[S.yi];
@@ -307,7 +309,11 @@ function goMap(i){
   var pl=PL[e.p];
   if(pl.t==="e"){setLvl("e");LM.flyTo(pl.ll,5,{duration:1.2})}else setLvl("u");
 }
+var lock=0;
+function toUni(){var t=Date.now();if(t<lock||S.lvl==="u")return;lock=t+900;setLvl("u")}
+function toEarth(){var t=Date.now();if(t<lock||S.lvl==="e")return;lock=t+900;setLvl("e")}
 function setLvl(l){
+  if(l==="e"&&LM&&LM.getZoom()<2)LM.setView([30,0],2,{animate:false});
   S.lvl=l;$("#stage").classList.toggle("u",l==="u");$("#lvl").textContent=l==="u"?"Torna alla Terra":"Universo";
 }
 function show(v){
@@ -343,6 +349,12 @@ document.addEventListener("click",function(ev){
   var n=t.closest(".node");if(n){var id=n.dataset.n;if(id==="terra")openTerra();else openPlace(id)}
 });
 document.addEventListener("keydown",function(ev){if(ev.key==="Escape")$("#drawer").classList.remove("on");if((ev.key==="Enter"||ev.key===" ")&&ev.target.classList&&ev.target.classList.contains("node")){ev.preventDefault();ev.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+(function(){var u=$("#uni"),d0=0;
+u.addEventListener("wheel",function(e){if(e.deltaY<0)toEarth()},{passive:true});
+function dist(t){var a=t[0],b=t[1];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
+u.addEventListener("touchstart",function(e){if(e.touches.length===2)d0=dist(e.touches)},{passive:true});
+u.addEventListener("touchmove",function(e){if(e.touches.length===2&&d0&&dist(e.touches)>d0*1.35){d0=0;toEarth()}},{passive:true});
+})();
 $("#sl").max=YEARS.length-1;
 $("#sl").addEventListener("input",function(){stopPlay();S.yi=+this.value;rMap()});
 $("#prev").addEventListener("change",function(){S.prev=this.checked;rMap()});
