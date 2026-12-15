@@ -51,6 +51,13 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 .pp .pt{font-size:12px;color:var(--mu);margin:4px 0}
 .pp .row{margin-top:4px;padding:6px 10px;font-size:13px}
 .hit{cursor:pointer}
+.upop{position:absolute;z-index:5;width:240px;max-width:86%;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.upop[hidden]{display:none}
+.upop b{font-family:'Space Grotesk';font-size:16px;display:block;margin-bottom:2px;padding-right:22px}
+.upop .pt{font-size:12px;color:var(--mu);margin:4px 0}
+.upop .row{margin-top:4px;padding:6px 10px;font-size:13px}
+.upx{position:absolute;top:8px;right:8px;background:transparent;border:0;color:var(--mu);font-size:18px;line-height:1;cursor:pointer}
+.stage:not(.u) .upop{display:none}
 .bnav{display:none}
 .av{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font:500 11px 'JetBrains Mono';color:#10131C;margin-right:8px;flex:none;vertical-align:middle}
 .av.lg{width:64px;height:64px;font-size:22px;margin:0 14px 0 0}
@@ -146,7 +153,7 @@ footer{max-width:1100px;margin:0 auto;padding:20px 24px 40px;color:var(--mu);fon
       <button class="btn" id="lvl">Universo</button>
     </div>
     <div class="bar" id="heroBar"></div>
-    <div class="stage" id="stage"><div id="lmap"></div><svg id="uni" viewBox="0 0 680 520" role="img" aria-label="Schema dell'universo"></svg></div>
+    <div class="stage" id="stage"><div id="lmap"></div><div id="upop" class="upop" hidden></div><svg id="uni" viewBox="0 0 680 520" role="img" aria-label="Schema dell'universo"></svg></div>
     <div class="leg"><span><i class="bd" style="background:#7FD1AE"></i>Attivo</span><span><i class="bd" style="background:#D5A64A"></i>Modificato</span><span><i class="bd" style="background:#D94B45"></i>Distrutto</span><span id="mapinfo"></span><span>Rimpicciolisci la mappa per passare all'universo, ingrandisci per tornare.</span></div>
   </div>
 </main>
@@ -205,7 +212,7 @@ EV.sort(function(a,b){return a.y-b.y});
 EV.forEach(function(e,i){e.i=i});
 var YEARS=EV.map(function(e){return e.y}).filter(function(v,i,a){return a.indexOf(v)===i}).sort(function(a,b){return a-b});
 var HEROES=[];EV.forEach(function(e){e.h.forEach(function(h){if(HEROES.indexOf(h)<0)HEROES.push(h)})});
-var S={view:"timeline",yi:YEARS.indexOf(2012),prev:false,hero:null,lvl:"e",sagaF:null,hsel:null,sel:null};
+var S={view:"timeline",yi:YEARS.indexOf(2012),prev:false,hero:null,lvl:"e",sagaF:null,hsel:null,sel:null,usel:null};
 var SC={attivo:"#7FD1AE",modificato:"#D5A64A",distrutto:"#D94B45"};
 var HC={"Iron Man":["IM","#D94B45"],"Captain America":["CA","#6FA3E0"],"Thor":["TH","#E8C25B"],"Hulk":["HK","#7FD1AE"],"Vedova Nera":["VN","#B58BE8"],"Occhio di Falco":["OF","#9AA3B5"],"Black Panther":["BP","#8E7CC3"],"Doctor Strange":["DS","#E08A4B"],"Captain Marvel":["CM","#E56B9A"],"Spider-Man":["SM","#E5484D"],"Star-Lord":["SL","#D9A441"],"Gamora":["GA","#4FB286"],"Drax":["DX","#B5603C"],"Rocket":["RK","#C98B5A"],"Groot":["GR","#8DB360"],"Mantis":["MT","#7FC8C0"],"Nebula":["NB","#5B7FD6"],"Ant-Man":["AM","#C9483F"],"Falcon":["FL","#C2C7D1"],"Winter Soldier":["WS","#7E8794"],"Scarlet Witch":["SW","#C23B6B"],"Visione":["VS","#7ED1A0"],"Yelena Belova":["YB","#E0C7A0"],"Red Guardian":["RG","#B5453A"],"U.S. Agent":["UA","#5E8FD0"],"Ghost":["GH","#A8E0E8"],"Taskmaster":["TM","#6B7280"],"Sentry":["SE","#F0D060"],"War Machine":["WM","#8D96A5"]};
 function av(n,c){var h=HC[n]||[n.slice(0,2).toUpperCase(),"#9AA3B5"];return '<span class="av'+(c?' '+c:'')+'" style="background:'+h[1]+'" aria-hidden="true">'+h[0]+'</span>'}
@@ -261,7 +268,7 @@ function visible(){
 }
 function rMap(keep){
   var y=YEARS[S.yi];
-  if(!keep&&LM){LM.closePopup();S.sel=null}
+  if(!keep){if(LM)LM.closePopup();S.sel=null;S.usel=null;var up=$("#upop");if(up)up.hidden=true}
   $("#yl").textContent=y;$("#sl").value=S.yi;
   $("#heroBar").innerHTML=S.hero?'<span class="chip" aria-pressed="true">Percorso: '+av(S.hero)+S.hero+'<button id="noh" class="xb" aria-label="Rimuovi il percorso di '+S.hero+'" title="Rimuovi percorso">×</button></span>':"";
   var es=visible();
@@ -288,7 +295,8 @@ function drawUni(es,y){
   var svg='<g stroke="#2a3550" stroke-width="1" fill="none"><path d="M340 280 Q240 200 150 140"/><path d="M340 280 Q440 190 540 120"/><path d="M340 280 Q470 330 560 340"/><path d="M340 280 L340 60" stroke-dasharray="4 5"/></g>';
   var cnt={e:0};es.forEach(function(e){if(PL[e.p].t==="e")cnt.e++;else cnt[e.p]=(cnt[e.p]||0)+1});
   function node(id,x,yy,name,c,col,active){
-    return '<g class="node" data-n="'+id+'" tabindex="0" role="button" aria-label="'+name+'"><circle class="c" cx="'+x+'" cy="'+yy+'" r="'+(active?22:15)+'" fill="'+col+'" fill-opacity="'+(active?.9:.35)+'" stroke="'+col+'" stroke-width="2"/><text x="'+x+'" y="'+(yy+40)+'" text-anchor="middle" fill="#E7EAF0" font-size="13" font-family="Inter">'+name+'</text>'+(c?'<text x="'+x+'" y="'+(yy+4)+'" text-anchor="middle" fill="#10131C" font-size="12" font-weight="700" font-family="JetBrains Mono">'+c+'</text>':"")+'</g>';
+    var on=S.usel===id;
+    return '<g class="node" data-n="'+id+'" tabindex="0" role="button" aria-label="'+name+'"><circle cx="'+x+'" cy="'+yy+'" r="38" fill="#fff" fill-opacity="0"/>'+(on?'<circle cx="'+x+'" cy="'+yy+'" r="'+((active?22:15)+7)+'" fill="none" stroke="#D5A64A" stroke-width="3"/>':'')+'<circle class="c" cx="'+x+'" cy="'+yy+'" r="'+(active?22:15)+'" fill="'+col+'" fill-opacity="'+(active?.9:.35)+'" stroke="'+col+'" stroke-width="2"/><text x="'+x+'" y="'+(yy+40)+'" text-anchor="middle" fill="#E7EAF0" font-size="13" font-family="Inter">'+name+'</text>'+(c?'<text x="'+x+'" y="'+(yy+4)+'" text-anchor="middle" fill="#10131C" font-size="12" font-weight="700" font-family="JetBrains Mono">'+c+'</text>':"")+'</g>';
   }
   svg+=node("terra",340,280,"Terra",cnt.e||"",SC.attivo,cnt.e>0);
   Object.keys(PL).forEach(function(k){var p=PL[k];if(p.t!=="u")return;svg+=node(k,p.xy[0],p.xy[1],p.n,cnt[k]||"",SC[stAt(k,y)],!!cnt[k])});
@@ -315,6 +323,19 @@ function pickPlace(k){
   rMap(true);
   pp.openOn(LM);
 }
+function pickNode(id){
+  var y=YEARS[S.yi],es=visible(),x,yy,name,state="attivo",list,isT=id==="terra";
+  if(isT){x=340;yy=280;name="Terra";list=es.filter(function(e){return PL[e.p].t==="e"});}
+  else{var p=PL[id];x=p.xy[0];yy=p.xy[1];name=p.n;state=stAt(id,y);list=es.filter(function(e){return e.p===id});if(!list.length)list=EV.filter(function(e){return e.p===id})}
+  S.usel=id;
+  var h='<button class="upx" id="upx" aria-label="Chiudi">×</button><b>'+esc(name)+'</b>'+(isT?'':'<div class="pt">Stato nel '+y+': <span style="color:'+SC[state]+'">'+state+'</span></div>')+'<div class="pt">'+(list.length?(isT?'Eventi sulla Terra nella selezione':'Eventi collegati'):'Nessun evento nella selezione')+'</div>'+list.map(function(e){return '<button class="row" data-e="'+e.i+'"><span class="mono">'+e.y+'</span><span>'+esc(e.t)+'</span></button>'}).join("")+(isT?'<button class="btn" id="back2" style="margin-top:8px;width:100%">Torna alla mappa della Terra</button>':'');
+  var el=$("#upop");el.innerHTML=h;el.hidden=false;
+  var lx=Math.min(78,Math.max(22,x/680*100)),top=yy/520*100;
+  el.style.left=lx+"%";
+  if(yy<200){el.style.top="calc("+top+"% + 40px)";el.style.transform="translate(-50%,0)"}else{el.style.top="calc("+top+"% - 38px)";el.style.transform="translate(-50%,-100%)"}
+  rMap(true);
+}
+function closeNode(){S.usel=null;var el=$("#upop");if(el){el.hidden=true}rMap(true)}
 function openPlace(id){
   var pl=PL[id],y=YEARS[S.yi];
   var es=EV.filter(function(e){return e.p===id});
@@ -336,6 +357,7 @@ var lock=0;
 function toUni(){var t=Date.now();if(t<lock||S.lvl==="u")return;lock=t+900;setLvl("u")}
 function toEarth(){var t=Date.now();if(t<lock||S.lvl==="e")return;lock=t+900;setLvl("e")}
 function setLvl(l){
+  S.usel=null;var up=$("#upop");if(up)up.hidden=true;
   if(l==="e"&&LM&&LM.getZoom()<2)LM.setView([30,0],2,{animate:false});
   S.lvl=l;$("#stage").classList.toggle("u",l==="u");$("#lvl").textContent=l==="u"?"Torna alla Terra":"Universo";
 }
@@ -369,7 +391,10 @@ document.addEventListener("click",function(ev){
     if(S.yi>=YEARS.length-1)S.yi=0;
     rMap();
     timer=setInterval(function(){if(S.yi>=YEARS.length-1){stopPlay();return}S.yi++;rMap()},1600);return}
-  var n=t.closest(".node");if(n){var id=n.dataset.n;if(id==="terra")openTerra();else openPlace(id)}
+  if(t.id==="upx"){closeNode();return}
+  if(t.id==="back2"){closeNode();setLvl("e");return}
+  var n=t.closest(".node");if(n){pickNode(n.dataset.n);return}
+  if(t.id==="uni"&&S.usel)closeNode()
 });
 document.addEventListener("keydown",function(ev){if(ev.key==="Escape")$("#drawer").classList.remove("on");document.body.classList.remove("dopen");if((ev.key==="Enter"||ev.key===" ")&&ev.target.classList&&ev.target.classList.contains("node")){ev.preventDefault();ev.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
 (function(){var u=$("#uni"),d0=0;
