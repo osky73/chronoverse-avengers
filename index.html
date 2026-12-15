@@ -41,6 +41,8 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 #ans .card{padding:14px 16px}
 #ans p{margin:0 0 8px;color:var(--tx)}
 .ex{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.xb{background:transparent;border:0;color:inherit;font-size:18px;line-height:1;margin-left:8px;padding:0 2px;cursor:pointer;opacity:.8}
+.xb:hover{opacity:1;color:var(--ac)}
 .bnav{display:none}
 .av{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font:500 11px 'JetBrains Mono';color:#10131C;margin-right:8px;flex:none;vertical-align:middle}
 .av.lg{width:64px;height:64px;font-size:22px;margin:0 14px 0 0}
@@ -249,7 +251,7 @@ function visible(){
 function rMap(){
   var y=YEARS[S.yi];
   $("#yl").textContent=y;$("#sl").value=S.yi;
-  $("#heroBar").innerHTML=S.hero?'<span class="chip" aria-pressed="true">Percorso: '+S.hero+'</span><button class="btn" id="noh">Rimuovi percorso</button>':"";
+  $("#heroBar").innerHTML=S.hero?'<span class="chip" aria-pressed="true">Percorso: '+av(S.hero)+S.hero+'<button id="noh" class="xb" aria-label="Rimuovi il percorso di '+S.hero+'" title="Rimuovi percorso">×</button></span>':"";
   var es=visible();
   $("#mapinfo").textContent=es.length+" eventi · "+ (S.hero?"percorso fino al "+y:"anno "+y);
   ensureMap();LG.clearLayers();
