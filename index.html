@@ -32,6 +32,10 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 .sel b{display:block;font-family:'Space Grotesk';font-size:17px}
 .sel span{color:var(--mu);font-size:13px}
 .bnav{display:none}
+.av{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font:500 11px 'JetBrains Mono';color:#10131C;margin-right:8px;flex:none;vertical-align:middle}
+.av.lg{width:64px;height:64px;font-size:22px;margin:0 14px 0 0}
+.hh{display:flex;align-items:center;margin-bottom:8px}
+.chip .av{width:20px;height:20px;font-size:9px;margin-right:6px}
 .dot{box-shadow:0 0 12px var(--go)}
 .hero p.s{color:var(--mu);max-width:620px;margin:14px 0 0}
 main{max-width:1100px;margin:0 auto;padding:8px 24px 60px}
@@ -167,6 +171,8 @@ var YEARS=EV.map(function(e){return e.y}).filter(function(v,i,a){return a.indexO
 var HEROES=[];EV.forEach(function(e){e.h.forEach(function(h){if(HEROES.indexOf(h)<0)HEROES.push(h)})});
 var S={view:"timeline",yi:YEARS.indexOf(2012),prev:false,hero:null,lvl:"e",sagaF:null,hsel:null};
 var SC={attivo:"#7FD1AE",modificato:"#D5A64A",distrutto:"#D94B45"};
+var HC={"Iron Man":["IM","#D94B45"],"Captain America":["CA","#6FA3E0"],"Thor":["TH","#E8C25B"],"Hulk":["HK","#7FD1AE"],"Vedova Nera":["VN","#B58BE8"],"Occhio di Falco":["OF","#9AA3B5"],"Black Panther":["BP","#8E7CC3"],"Doctor Strange":["DS","#E08A4B"],"Captain Marvel":["CM","#E56B9A"]};
+function av(n,c){var h=HC[n]||[n.slice(0,2).toUpperCase(),"#9AA3B5"];return '<span class="av'+(c?' '+c:'')+'" style="background:'+h[1]+'" aria-hidden="true">'+h[0]+'</span>'}
 function $(s){return document.querySelector(s)}
 function pad(n){return String(n+1).padStart(3,"0")}
 function stAt(id,y){var l=PL[id].st||[[0,"attivo"]],r="attivo";l.forEach(function(x){if(y>=x[0])r=x[1]});return r}
@@ -193,11 +199,11 @@ function rSaghe(){
 }
 function rPers(){
   var h=S.hsel;
-  var chips='<div class="bar">'+HEROES.map(function(x){return '<button class="chip" data-h="'+x+'" aria-pressed="'+(h===x)+'">'+x+'</button>'}).join("")+'</div>';
+  var chips='<div class="bar">'+HEROES.map(function(x){return '<button class="chip" data-h="'+x+'" aria-pressed="'+(h===x)+'">'+av(x)+x+'</button>'}).join("")+'</div>';
   var body='<p class="tag">Scegli un eroe per ricostruire la storia dal suo punto di vista.</p>';
   if(h){
     var es=EV.filter(function(e){return e.h.indexOf(h)>=0});
-    body='<div class="card"><h3>'+h+'</h3><p class="tag">'+es.length+' eventi · dal '+es[0].y+' al '+es[es.length-1].y+'</p><div class="list">'+es.map(rowBtn).join("")+'</div><p><button class="btn pri" id="trace">Traccia il percorso sulla mappa</button></p></div>';
+    body='<div class="card"><div class="hh">'+av(h,'lg')+'<h3>'+h+'</h3></div><p class="tag">'+es.length+' eventi · dal '+es[0].y+' al '+es[es.length-1].y+'</p><div class="list">'+es.map(rowBtn).join("")+'</div><p><button class="btn pri" id="trace">Traccia il percorso sulla mappa</button></p></div>';
   }
   $("#v-personaggi").innerHTML=chips+body;
 }
@@ -253,7 +259,7 @@ function drawUni(es,y){
 function openEv(i){
   var e=EV[i],pl=PL[e.p];
   var pv=EV[i-1],nx=EV[i+1];
-  $("#dc").innerHTML='<span class="tag mono">'+sagaDot(e.s)+SAGHE[e.s].n+'</span><h2>'+e.t+'</h2><div class="tag mono">'+e.y+' · EVENTO '+pad(i)+'</div><p class="tag">'+e.f+'</p><h4>La trama</h4><p>'+e.d+'</p><h4>Eroi coinvolti</h4><div class="bar">'+(e.h.length?e.h.map(function(h){return '<button class="chip" data-gh="'+h+'">'+h+'</button>'}).join(""):'<span class="tag">Nuovi protagonisti</span>')+'</div><h4>Luogo</h4><p>'+pl.n+' <span class="tag">('+stAt(e.p,e.y)+')</span></p><button class="btn pri" data-gm="'+i+'">Vedi sulla mappa</button><div class="nav2">'+(pv?'<button class="btn" data-e="'+pv.i+'">← '+pv.t+'</button>':"")+(nx?'<button class="btn" data-e="'+nx.i+'">'+nx.t+' →</button>':"")+'</div>';
+  $("#dc").innerHTML='<span class="tag mono">'+sagaDot(e.s)+SAGHE[e.s].n+'</span><h2>'+e.t+'</h2><div class="tag mono">'+e.y+' · EVENTO '+pad(i)+'</div><p class="tag">'+e.f+'</p><h4>La trama</h4><p>'+e.d+'</p><h4>Eroi coinvolti</h4><div class="bar">'+(e.h.length?e.h.map(function(h){return '<button class="chip" data-gh="'+h+'">'+av(h)+h+'</button>'}).join(""):'<span class="tag">Nuovi protagonisti</span>')+'</div><h4>Luogo</h4><p>'+pl.n+' <span class="tag">('+stAt(e.p,e.y)+')</span></p><button class="btn pri" data-gm="'+i+'">Vedi sulla mappa</button><div class="nav2">'+(pv?'<button class="btn" data-e="'+pv.i+'">← '+pv.t+'</button>':"")+(nx?'<button class="btn" data-e="'+nx.i+'">'+nx.t+' →</button>':"")+'</div>';
   $("#drawer").classList.add("on");
 }
 function openPlace(id){
