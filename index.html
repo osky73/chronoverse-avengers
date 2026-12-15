@@ -43,6 +43,7 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 .ex{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .xb{background:transparent;border:0;color:inherit;font-size:18px;line-height:1;margin-left:8px;padding:0 2px;cursor:pointer;opacity:.8}
 .xb:hover{opacity:1;color:var(--ac)}
+@media(min-width:900px){body.dopen header,body.dopen .hero,body.dopen .sel,body.dopen .ask,body.dopen main,body.dopen footer{margin-right:420px;max-width:none}body.dopen header{margin-right:0;padding-right:444px}}
 .bnav{display:none}
 .av{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font:500 11px 'JetBrains Mono';color:#10131C;margin-right:8px;flex:none;vertical-align:middle}
 .av.lg{width:64px;height:64px;font-size:22px;margin:0 14px 0 0}
@@ -290,19 +291,19 @@ function openEv(i){
   var e=EV[i],pl=PL[e.p];
   var pv=EV[i-1],nx=EV[i+1];
   $("#dc").innerHTML='<span class="tag mono">'+sagaDot(e.s)+SAGHE[e.s].n+'</span><h2>'+e.t+'</h2><div class="tag mono">'+e.y+' · EVENTO '+pad(i)+'</div><p class="tag">'+e.f+'</p><h4>La trama</h4><p>'+e.d+'</p><h4>Eroi coinvolti</h4><div class="bar">'+(e.h.length?e.h.map(function(h){return '<button class="chip" data-gh="'+h+'">'+av(h)+h+'</button>'}).join(""):'<span class="tag">Nuovi protagonisti</span>')+'</div><h4>Luogo</h4><p>'+pl.n+' <span class="tag">('+stAt(e.p,e.y)+')</span></p><button class="btn pri" data-gm="'+i+'">Vedi sulla mappa</button><div class="nav2">'+(pv?'<button class="btn" data-e="'+pv.i+'">← '+pv.t+'</button>':"")+(nx?'<button class="btn" data-e="'+nx.i+'">'+nx.t+' →</button>':"")+'</div>';
-  $("#drawer").classList.add("on");
+  $("#drawer").classList.add("on");document.body.classList.add("dopen");
 }
 function openPlace(id){
   var pl=PL[id],y=YEARS[S.yi];
   var es=EV.filter(function(e){return e.p===id});
   $("#dc").innerHTML='<span class="tag mono">LUOGO</span><h2>'+pl.n+'</h2><p class="tag">Stato nel '+y+': <b style="color:'+SC[stAt(id,y)]+'">'+stAt(id,y)+'</b></p><h4>Eventi collegati</h4><div class="list">'+es.map(rowBtn).join("")+'</div>';
-  $("#drawer").classList.add("on");
+  $("#drawer").classList.add("on");document.body.classList.add("dopen");
 }
 function openTerra(){
   var y=YEARS[S.yi];
   var es=visible().filter(function(e){return PL[e.p].t==="e"});
   $("#dc").innerHTML='<span class="tag mono">PIANETA</span><h2>Terra</h2><p class="tag">'+es.length+' eventi nella selezione</p><h4>Eventi</h4><div class="list">'+(es.map(rowBtn).join("")||'<span class="tag">Nessun evento sulla Terra in questo anno.</span>')+'</div><p><button class="btn" id="back">Torna alla mappa della Terra</button></p>';
-  $("#drawer").classList.add("on");
+  $("#drawer").classList.add("on");document.body.classList.add("dopen");
 }
 function goMap(i){
   var e=EV[i];S.yi=YEARS.indexOf(e.y);show("mappa");
@@ -323,7 +324,7 @@ function show(v){
   document.querySelectorAll(".tab,.bnav button").forEach(function(t){t.setAttribute("aria-selected",t.dataset.v===v)});
   if(v==="timeline")rTimeline();if(v==="saghe")rSaghe();if(v==="personaggi")rPers();
   if(v==="mappa"){rMap();setTimeout(function(){LM.invalidateSize()},50)}
-  $("#drawer").classList.remove("on");
+  $("#drawer").classList.remove("on");document.body.classList.remove("dopen");
 }
 var timer=null;
 function stopPlay(){if(timer){clearInterval(timer);timer=null;$("#play").textContent="Play"}}
@@ -337,8 +338,8 @@ document.addEventListener("click",function(ev){
   if(t.closest("[data-gm]")){goMap(+t.closest("[data-gm]").dataset.gm);return}
   if(t.id==="trace"){S.hero=S.hsel;S.yi=YEARS.length-1;S.prev=false;show("mappa");setLvl("e");LM.setView([30,0],2);return}
   if(t.id==="noh"){S.hero=null;rMap();return}
-  if(t.id==="back"){$("#drawer").classList.remove("on");setLvl("e");return}
-  if(t.id==="dx"){$("#drawer").classList.remove("on");return}
+  if(t.id==="back"){$("#drawer").classList.remove("on");document.body.classList.remove("dopen");setLvl("e");return}
+  if(t.id==="dx"){$("#drawer").classList.remove("on");document.body.classList.remove("dopen");return}
   if(t.id==="lvl"){setLvl(S.lvl==="e"?"u":"e");return}
   if(t.id==="play"){
     if(timer){stopPlay();return}
@@ -348,7 +349,7 @@ document.addEventListener("click",function(ev){
     timer=setInterval(function(){if(S.yi>=YEARS.length-1){stopPlay();return}S.yi++;rMap()},1600);return}
   var n=t.closest(".node");if(n){var id=n.dataset.n;if(id==="terra")openTerra();else openPlace(id)}
 });
-document.addEventListener("keydown",function(ev){if(ev.key==="Escape")$("#drawer").classList.remove("on");if((ev.key==="Enter"||ev.key===" ")&&ev.target.classList&&ev.target.classList.contains("node")){ev.preventDefault();ev.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape")$("#drawer").classList.remove("on");document.body.classList.remove("dopen");if((ev.key==="Enter"||ev.key===" ")&&ev.target.classList&&ev.target.classList.contains("node")){ev.preventDefault();ev.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
 (function(){var u=$("#uni"),d0=0;
 u.addEventListener("wheel",function(e){if(e.deltaY<0)toEarth()},{passive:true});
 function dist(t){var a=t[0],b=t[1];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
