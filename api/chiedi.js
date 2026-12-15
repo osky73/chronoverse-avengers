@@ -1,7 +1,7 @@
 // Funzione serverless Vercel: inoltra la domanda a Gemini usando i dati del sito come contesto.
 // Richiede la variabile d'ambiente GEMINI_API_KEY (opzionale: GEMINI_MODEL).
 const CONTEXT=require('./_context.js');
-const MODEL=process.env.GEMINI_MODEL||'gemini-3.8-flash';
+const MODELS=[process.env.GEMINI_MODEL||'gemini-3.8-flash','gemini-3.6-flash'].filter((m,i,a)=>a.indexOf(m)===i);
 const MAX_Q=300, WIN=10*60*1000, PER_IP=8, DAILY=500;
 const hits=new Map();let day={d:'',n:0};
 
@@ -36,12 +36,19 @@ module.exports=async function handler(req,res){
   if(limited(ip))return res.status(429).json({error:'troppe richieste'});
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);
   try{
-    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{
-      method:'POST',signal:ctl.signal,
-      headers:{'x-goog-api-key':key,'Content-Type':'application/json'},
-      body:JSON.stringify({model:MODEL,system_instruction:SYSTEM,input:q,generation_config:{max_output_tokens:400}})
-    });
-    if(!r.ok){console.error('gemini',r.status,(await r.text()).slice(0,300));return res.status(502).json({error:'ai'})}
+    let r=null;
+    for(const model of MODELS){
+      r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{
+        method:'POST',signal:ctl.signal,
+        headers:{'x-goog-api-key':key,'Content-Type':'application/json'},
+        body:JSON.stringify({model,system_instruction:SYSTEM,input:q,generation_config:{max_output_tokens:400}})
+      });
+      if(r.ok)break;
+      const body=(await r.text()).slice(0,300);
+      console.error('gemini',model,r.status,body);
+      if(r.status!==503&&r.status!==429&&r.status!==404)break;
+    }
+    if(!r||!r.ok)return res.status(502).json({error:'ai'});
     const j=await r.json();
     const steps=Array.isArray(j.steps)?j.steps:[];
     let text='';
