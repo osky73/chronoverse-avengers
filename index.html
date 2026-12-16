@@ -28,6 +28,7 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 .hero p.k{color:var(--go);font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 10px}
 .hero h1{font-size:clamp(30px,5vw,52px);max-width:780px;text-shadow:0 0 40px rgba(217,75,69,.35)}
 .sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;max-width:1100px;margin:0 auto 20px;padding:0 24px}
+.sel[hidden]{display:none}
 .sel button{text-align:left;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
 .sel button:hover{border-color:var(--go);box-shadow:0 0 24px rgba(213,166,74,.15)}
 .sel b{display:block;font-family:'Bricolage Grotesque';font-size:17px}
@@ -470,7 +471,7 @@ function setLvl(l){
 }
 function show(v){
   S.view=v;
-  var hh=document.querySelector(".hero");if(hh)hh.hidden=(v!=="timeline");
+  var hh=document.querySelector(".hero");if(hh)hh.hidden=(v!=="timeline");var sl=document.querySelector(".sel");if(sl)sl.hidden=(v!=="timeline");
   document.querySelectorAll(".view").forEach(function(x){x.classList.add("hidden")});
   $("#v-"+({timeline:"timeline",saghe:"saghe",personaggi:"personaggi",mappa:"mappa"})[v]).classList.remove("hidden");
   document.querySelectorAll(".tab,.bnav button").forEach(function(t){t.setAttribute("aria-selected",t.dataset.v===v)});
