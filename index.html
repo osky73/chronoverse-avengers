@@ -237,6 +237,12 @@ footer{max-width:1100px;margin:0 auto;padding:20px 24px 40px;color:var(--mu);fon
 .pp .row .mono,.upop .row .mono{color:#8A5A00}
 .upx,.leaflet-container a.leaflet-popup-close-button{color:#4A5468}
 .upop .btn{color:#151922;border-color:#B9B2A0}
+.ld{display:flex;align-items:center;gap:10px}
+.dots{display:inline-flex;gap:5px}
+.dots i{width:8px;height:8px;border-radius:50%;background:#D94B45;animation:ldp 1s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes ldp{0%,80%,100%{opacity:.25;transform:scale(.7)}40%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.8}}
 </style>
 </head>
 <body>
@@ -1002,7 +1008,7 @@ function ask(q){
   $("#ans").innerHTML="";
   var head='<span class="tag mono" data-askid="'+mine+'">La tua domanda</span><h2 class="qh">'+esc(q)+'</h2><h4>Risposta</h4>';
   var show=function(h){$("#dc").innerHTML=head+h;$("#dc").scrollTop=0;$("#drawer").classList.add("on");document.body.classList.add("dopen")};
-  show('<p class="tag">Sto cercando la risposta…</p>');
+  show('<p class="tag ld" role="status"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span> Sto cercando la risposta…</p>');
   var done=function(h){if(mine!==askN||!$("#dc").querySelector('[data-askid="'+mine+'"]'))return;show(h)};
   var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},18000);
   fetch("/api/chiedi",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:q}),signal:ctl?ctl.signal:undefined})

@@ -42,7 +42,7 @@ module.exports=async function handler(req,res){
       r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{
         method:'POST',signal:ctl.signal,
         headers:{'x-goog-api-key':key,'Content-Type':'application/json'},
-        body:JSON.stringify({model,system_instruction:SYSTEM,input:q,generation_config:{max_output_tokens:2000}})
+        body:JSON.stringify({model,system_instruction:SYSTEM,input:q,generation_config:{max_output_tokens:2000,thinking_level:'low'}})
       });
       if(r.ok)break;
       const body=(await r.text()).slice(0,300);
