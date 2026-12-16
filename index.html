@@ -193,7 +193,9 @@ main{max-width:1100px;margin:0 auto;padding:8px 24px 60px}
 .nav2{display:flex;gap:8px;margin-top:20px}
 .nav2 .btn{flex:1;text-align:left;font-size:13px;background:transparent;border:0;padding:6px 0;color:var(--go);font-weight:500}
 .iconb{display:inline-flex;align-items:center;justify-content:center;padding:8px 16px}
-.nav2 .btn[data-e]:last-child{text-align:right}
+.nav2 .btn[data-e]:last-child{justify-content:flex-end}
+.nav2 .btn{display:inline-flex;align-items:center;gap:4px;line-height:1}
+.nav2 .btn svg{flex:none;display:block}
 footer{max-width:1100px;margin:0 auto;padding:20px 24px 40px;color:var(--mu);font-size:12px;border-top:1px solid var(--bd)}
 .dk{filter:invert(1) hue-rotate(200deg) saturate(.55) brightness(.9) contrast(.95)}
 .leaflet-container{background:#0b0e15;font-family:'DM Sans',sans-serif}
@@ -318,6 +320,7 @@ var HC={"Iron Man":["IM","#D94B45"],"Captain America":["CA","#6FA3E0"],"Thor":["
 function av(){return ""}
 function $(s){return document.querySelector(s)}
 function pad(n){return String(n+1).padStart(3,"0")}
+var CH_L='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',CH_R='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 function stSince(id,y){var l=PL[id].st||[[0,"attivo"]],r=0;l.forEach(function(x){if(y>=x[0])r=x[0]});return r}
 function stB(st,y,id){if(st==='attivo')return '';var a=id?stSince(id,y):0;return '<div class="pt">'+st.charAt(0).toUpperCase()+st.slice(1)+(a?' dal '+a:' nel '+y)+'</div>'}
 function stAt(id,y){var l=PL[id].st||[[0,"attivo"]],r="attivo";l.forEach(function(x){if(y>=x[0])r=x[1]});return r}
@@ -574,7 +577,7 @@ function drawUni(es,y){
 function openEv(i){
   var e=EV[i],pl=PL[e.p];
   var pv=EV[i-1],nx=EV[i+1];
-  $("#dc").innerHTML='<span class="tag mono">'+sagaDot(e.s)+SAGHE[e.s].n+'</span><h2>'+e.t+'</h2><div class="tag mono">'+e.y+' · '+(i+1)+'° evento</div>'+(e.f!==e.t?'<p class="tag">'+e.f+'</p>':'')+'<h4>La trama</h4><p>'+e.d+(e.x?' '+'<button class="lnk" id="mxb" aria-expanded="false">altro</button>':'')+'</p>'+(e.x?'<p class="more" hidden>'+e.x+'</p>':'')+'<h4>Eroi coinvolti</h4><div class="bar">'+(e.h.length?e.h.map(function(h){return '<button class="chip" data-gh="'+h+'">'+h+'</button>'}).join(""):'<span class="tag">Nuovi protagonisti</span>')+'</div><h4>Luogo</h4><p>'+pl.n+(stAt(e.p,e.y)!=="attivo"?' <span class="tag">('+stAt(e.p,e.y)+')</span>':'')+'</p><button class="btn pri iconb" data-gm="'+i+'" aria-label="Mappa" title="Mappa"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button><div class="nav2">'+(pv?'<button class="btn" data-e="'+pv.i+'">← precedente</button>':"")+(nx?'<button class="btn" data-e="'+nx.i+'">prossimo →</button>':"")+'</div>';
+  $("#dc").innerHTML='<span class="tag mono">'+sagaDot(e.s)+SAGHE[e.s].n+'</span><h2>'+e.t+'</h2><div class="tag mono">'+e.y+' · '+(i+1)+'° evento</div>'+(e.f!==e.t?'<p class="tag">'+e.f+'</p>':'')+'<h4>La trama</h4><p>'+e.d+(e.x?' '+'<button class="lnk" id="mxb" aria-expanded="false">altro</button>':'')+'</p>'+(e.x?'<p class="more" hidden>'+e.x+'</p>':'')+'<h4>Eroi coinvolti</h4><div class="bar">'+(e.h.length?e.h.map(function(h){return '<button class="chip" data-gh="'+h+'">'+h+'</button>'}).join(""):'<span class="tag">Nuovi protagonisti</span>')+'</div><h4>Luogo</h4><p>'+pl.n+(stAt(e.p,e.y)!=="attivo"?' <span class="tag">('+stAt(e.p,e.y)+')</span>':'')+'</p><button class="btn pri iconb" data-gm="'+i+'" aria-label="Mappa" title="Mappa"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button><div class="nav2">'+(pv?'<button class="btn" data-e="'+pv.i+'">'+CH_L+'<span>precedente</span></button>':"")+(nx?'<button class="btn" data-e="'+nx.i+'"><span>prossimo</span>'+CH_R+'</button>':"")+'</div>';
   $("#dc").scrollTop=0;$("#drawer").classList.add("on");document.body.classList.add("dopen");
 }
 function sumTxt(list,y){
