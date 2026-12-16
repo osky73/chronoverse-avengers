@@ -772,7 +772,7 @@ function ask(q){
   var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},18000);
   fetch("/api/chiedi",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:q}),signal:ctl?ctl.signal:undefined})
    .then(function(r){if(!r.ok)throw 0;return r.json()})
-   .then(function(j){if(!j||!j.answer)throw 0;done('<div class="card"><p>'+esc(j.answer).replace(/\*\*?([^*]+)\*\*?/g,"<em>$1</em>").replace(/\n+/g,"<br>")+'</p><p class="ainote">Risposta generata da un\'AI sui dati del sito, può contenere errori.</p></div>')})
+   .then(function(j){if(!j||!j.answer)throw 0;done('<div class="card"><p>'+esc(j.answer).replace(/\*\*?([^*]+)\*\*?/g,"<em>$1</em>").replace(/\n+/g,"<br>")+'</p><p class="ainote">Risposta generata da un\'AI sui dati del sito e sulla conoscenza generale, può contenere errori.</p></div>')})
    .catch(function(){done(answer(q))})
    .then(function(){clearTimeout(to)});
 }
