@@ -49,6 +49,7 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 .leaflet-container a.leaflet-popup-close-button{color:var(--mu)}
 .pp b{font-family:'Bricolage Grotesque';font-size:16px;display:block;margin-bottom:2px}
 .pp .pt{font-size:12px;color:var(--mu);margin:4px 0}
+.sm .hn{font-weight:700;color:var(--go)}
 .sm{font-size:13px;line-height:1.4;margin:6px 0 8px;color:var(--tx);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pp .row{margin-top:4px;padding:6px 10px;font-size:13px}
 .hit{cursor:pointer}
@@ -347,7 +348,7 @@ function sumTxt(list,y){
   if(!list.length)return "";
   var cur=list.filter(function(e){return e.y===y}),e=cur[0]||list[0];
   var d=e.d||"",m=d.match(/^.*?[.!?](\s|$)/),t=(m?m[0]:d).trim();
-  var hh=S.hero&&e.h.indexOf(S.hero)>-1?'<b>'+esc(S.hero)+'</b>: ':'';
+  var hh=S.hero&&e.h.indexOf(S.hero)>-1?'<span class="hn">'+esc(S.hero)+'</span>: ':'';
   return '<p class="sm">'+hh+esc(t)+'</p>';
 }
 function pickPlace(k){
