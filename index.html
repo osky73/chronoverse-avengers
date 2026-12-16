@@ -396,9 +396,8 @@ function netInit(){
   ge.innerHTML="";gn.innerHTML="";
   E.forEach(function(e){var l=document.createElementNS(NS,"line");l.setAttribute("class","ed"+(e.bond?" b":""));e.el=l;ge.appendChild(l)});
   var gb=svg.querySelector("#netb");gb.innerHTML="";
-  E.forEach(function(e,k){var g=document.createElementNS(NS,"g");g.setAttribute("class","bd");g.dataset.ei=k;g.style.display="none";
-    var one=e.evs.length===1,t=one?String(e.evs[0].i+1):"×"+e.evs.length;
-    g.innerHTML='<circle r="'+(t.length>2?13:11)+'"/><text y="4" text-anchor="middle">'+t+'</text>';e.bg=g;gb.appendChild(g)});
+  E.forEach(function(e,k){e.bgs=e.evs.map(function(ev,m){var g=document.createElementNS(NS,"g");g.setAttribute("class","bd");g.dataset.ei=k;g.dataset.em=m;g.style.display="none";
+    g.innerHTML='<circle r="12"/><text y="4" text-anchor="middle">'+(ev.i+1)+'</text>';gb.appendChild(g);return g})});
   function lab(n,side){var t=n.el.querySelector("text"),rr=n.rr;
     if(side==="r"){t.setAttribute("x",rr+5);t.setAttribute("y",4);t.setAttribute("text-anchor","start")}
     else if(side==="l"){t.setAttribute("x",-rr-5);t.setAttribute("y",4);t.setAttribute("text-anchor","end")}
@@ -411,7 +410,8 @@ function netInit(){
     var fid=NET.foc!==null?NET.foc:(NET.hov!=null?NET.hov:null);
     E.forEach(function(e){var A=N[e.a],B=N[e.b],on=fid!==null&&(e.a===fid||e.b===fid);
       e.el.setAttribute("x1",A.x);e.el.setAttribute("y1",A.y);e.el.setAttribute("x2",B.x);e.el.setAttribute("y2",B.y);
-      e.bg.style.display=on?"":"none";if(on)e.bg.setAttribute("transform","translate("+((A.x+B.x)/2).toFixed(1)+" "+((A.y+B.y)/2).toFixed(1)+")");
+      var showB=NET.foc!==null&&on,nbd=e.bgs.length;
+      e.bgs.forEach(function(g,m){g.style.display=showB?"":"none";if(showB){var t=nbd===1?.5:.3+.45*m/(nbd-1);g.setAttribute("transform","translate("+(A.x+(B.x-A.x)*t).toFixed(1)+" "+(A.y+(B.y-A.y)*t).toFixed(1)+")")}});
       var o=fid===null?(e.bond?.6:.22):(on?.9:(NET.foc!==null?.03:.08));e.el.style.strokeOpacity=Math.min(A.op,B.op)*o;
       e.el.setAttribute("stroke-width",e.bond?(on?3.2:2.2):(on?1.6:.8));e.el.classList.toggle("on",on)});
     N.forEach(function(n){n.el.setAttribute("transform","translate("+n.x.toFixed(1)+" "+n.y.toFixed(1)+") scale("+n.s.toFixed(3)+")");n.el.style.opacity=n.op})}
@@ -462,14 +462,14 @@ function netInit(){
   document.querySelector("#netbar").addEventListener("click",function(ev){if(ev.target.id==="netall")focus(null)});
   var card=document.querySelector("#netcard"),hideT=0;
   var REL=function(e){var a=N[e.a].h,b=N[e.b].h;return GRP[a]&&GRP[a]===GRP[b]?"Stesso gruppo: "+GRP[a]:(e.bond?"Compagni":"Presenti solo negli stessi eventi")};
-  function showCard(e,g){
+  function showCard(e,g,m){
     var box=svg.parentNode.getBoundingClientRect(),r=g.getBoundingClientRect();
-    card.innerHTML='<b>'+esc(N[e.a].h)+' + '+esc(N[e.b].h)+'</b><span class="tag">'+REL(e)+'</span>'+e.evs.map(function(ev){return '<p><span class="mono">'+(ev.i+1)+'° · '+ev.y+'</span> <strong>'+esc(ev.t)+'</strong><br>'+esc(ev.d)+'</p>'}).join("");
+    card.innerHTML='<b>'+esc(N[e.a].h)+' + '+esc(N[e.b].h)+'</b><span class="tag">'+REL(e)+'</span>'+[e.evs[m]].map(function(ev){return '<p><span class="mono">'+(ev.i+1)+'° evento · '+ev.y+'</span> <strong>'+esc(ev.t)+'</strong><br>'+esc(ev.d)+'</p>'}).join("");
     card.hidden=false;var cw=card.offsetWidth,ch=card.offsetHeight,x=r.left-box.left+r.width/2-cw/2,y=r.top-box.top-ch-10;
     if(y<0)y=r.bottom-box.top+10;x=Math.max(0,Math.min(box.width-cw,x));card.style.left=x+"px";card.style.top=y+"px"}
   function hideSoon(){clearTimeout(hideT);hideT=setTimeout(function(){NET.hov=null;card.hidden=true;draw()},320)}
   svg.addEventListener("mouseover",function(ev){
-    var b=ev.target.closest(".bd");if(b){clearTimeout(hideT);showCard(E[+b.dataset.ei],b);return}
+    var b=ev.target.closest(".bd");if(b){clearTimeout(hideT);showCard(E[+b.dataset.ei],b,+b.dataset.em);return}
     var g=ev.target.closest("[data-nh]");if(g&&NET.foc===null&&!drag){clearTimeout(hideT);NET.hov=idx[g.dataset.nh];card.hidden=true;draw()}});
   svg.addEventListener("mouseout",function(ev){var b=ev.target.closest(".bd");if(b){card.hidden=true;hideSoon();return}
     if(ev.target.closest("[data-nh]")&&NET.foc===null)hideSoon()});
