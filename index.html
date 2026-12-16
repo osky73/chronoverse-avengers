@@ -34,7 +34,10 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 @media(min-width:761px){.net{display:block}}
 .net h3{margin:0 0 6px;font-family:"Bricolage Grotesque"}
 #netsvg{width:100%;height:auto;max-height:80vh;display:block}
-#netsvg .ed{stroke:#9AA3B5;stroke-linecap:round}
+#netsvg .ed{stroke:#9AA3B5;stroke-linecap:round;stroke-dasharray:2 6}
+#netsvg .ed.b{stroke:#D5A64A;stroke-dasharray:none}
+#netsvg .ed.b.on{stroke:#D94B45}
+.lg{display:inline-flex;align-items:center;gap:8px;margin-right:18px}
 #netsvg .ed.on{stroke:#D94B45}
 #netsvg .nd{cursor:pointer}
 #netsvg .nd text{fill:#E7EAF0;font:500 14px 'DM Sans',sans-serif;paint-order:stroke;stroke:#10131C;stroke-width:4px;stroke-linejoin:round}
@@ -337,10 +340,16 @@ function openHero(h){
 function rPers(){
   var hint='<p class="tag" style="margin:0 0 12px">Scegli un eroe per ricostruire la storia dal suo punto di vista.</p>';
   var chips='<div class="bar">'+HEROES.map(function(x){return '<button class="chip" data-h="'+x+'">'+x+'</button>'}).join("")+'</div>';
-  $("#v-personaggi").innerHTML=hint+chips+'<div class="net"><h3>Rete di connessioni</h3><p class="tag">Due eroi sono collegati se compaiono negli stessi eventi: più eventi in comune, linea più spessa.</p>'+netSvg()+'</div>';
+  $("#v-personaggi").innerHTML=hint+chips+'<div class="net"><h3>Rete di connessioni</h3><p class="tag"><span class="lg"><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#D5A64A" stroke-width="2.5" stroke-linecap="round"/></svg> stesso gruppo o compagni</span> <span class="lg"><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#9AA3B5" stroke-width="1.5" stroke-dasharray="2 5" stroke-linecap="round"/></svg> solo presenti negli stessi eventi</span></p>'+netSvg()+'</div>';
   netInit();
 }
 var NET={nb:{},N:[],E:[],foc:null,raf:0};
+var GRP={};
+["Captain America","Iron Man","Thor","Hulk","Vedova Nera","Occhio di Falco","Scarlet Witch","Visione","War Machine","Falcon","Captain Marvel","Ant-Man","Black Panther"].forEach(function(h){GRP[h]="Avengers"});
+["Star-Lord","Gamora","Drax","Rocket","Groot","Mantis","Nebula"].forEach(function(h){GRP[h]="Guardiani"});
+["Yelena Belova","Red Guardian","U.S. Agent","Ghost","Taskmaster","Sentry","Winter Soldier"].forEach(function(h){GRP[h]="Thunderbolts"});
+var PAIRS=[["Scarlet Witch","Quicksilver"],["Captain America","Winter Soldier"],["Captain America","Falcon"],["Iron Man","Spider-Man"],["Vedova Nera","Yelena Belova"],["Vedova Nera","Red Guardian"],["Gamora","Nebula"],["Doctor Strange","Iron Man"]];
+function bonded(a,b){if(GRP[a]&&GRP[a]===GRP[b])return true;return PAIRS.some(function(p){return (p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a)})}
 function netSvg(){return '<div id="netbar" class="netbar"></div><svg id="netsvg" viewBox="0 0 1000 760" role="img" aria-label="Rete di connessioni tra i personaggi"><g id="nete"></g><g id="netn"></g></svg>'}
 function netInit(){
   var svg=document.querySelector("#netsvg");if(!svg)return;
@@ -352,7 +361,7 @@ function netInit(){
   var N=HEROES.map(function(h,i){var f=EV.filter(function(e){return e.h.indexOf(h)>=0})[0],a=i*2.399963,r=40+12*Math.sqrt(i+1)*4,dg=Object.keys(nb[h]).length;
     return {h:h,x:cx+r*Math.cos(a),y:cy+r*Math.sin(a),vx:0,vy:0,deg:dg,rr:7+Math.min(9,dg*.55),lw:h.length*7.8+6,c:SAGHE[f?f.s:2].c,op:1,top:1,s:1,ts:1}});
   var idx={};N.forEach(function(n,i){idx[n.h]=i});
-  var E=[];N.forEach(function(n){Object.keys(nb[n.h]).forEach(function(o){if(n.h<o)E.push({a:idx[n.h],b:idx[o],w:nb[n.h][o]})})});
+  var E=[];N.forEach(function(n){Object.keys(nb[n.h]).forEach(function(o){if(n.h<o)E.push({a:idx[n.h],b:idx[o],w:nb[n.h][o],bond:bonded(n.h,o)})})});
   var alpha=1,drag=null;
   function sim(){
     var k=Math.max(alpha,.05);
@@ -360,7 +369,7 @@ function netInit(){
       var fx=dx/d*f,fy=dy/d*f;A.vx+=fx;A.vy+=fy;B.vx-=fx;B.vy-=fy;
       var ox=Math.min(A.x+A.rr+A.lw,B.x+B.rr+B.lw)-Math.max(A.x-A.rr,B.x-B.rr)+8,oy=30-Math.abs(dy);
       if(ox>0&&oy>0){if(oy<ox*.5){var sg=dy>=0?1:-1;A.vy+=sg*1.2;B.vy-=sg*1.2}else{var sg2=dx>=0?1:-1;A.vx+=sg2*.9;B.vx-=sg2*.9}}}
-    E.forEach(function(e){var A=N[e.a],B=N[e.b],dx=B.x-A.x,dy=B.y-A.y,d=Math.sqrt(dx*dx+dy*dy)+.01,L=Math.max(150,300-e.w*14),f=(d-L)*.006*Math.min(2,.5+e.w*.25)*k;
+    E.forEach(function(e){var A=N[e.a],B=N[e.b],dx=B.x-A.x,dy=B.y-A.y,d=Math.sqrt(dx*dx+dy*dy)+.01,L=e.bond?170:320,f=(d-L)*(e.bond?.008:.002)*k;
       A.vx+=dx/d*f;A.vy+=dy/d*f;B.vx-=dx/d*f;B.vy-=dy/d*f});
     N.forEach(function(n){n.vx+=(cx-n.lw/2-n.x)*.004;n.vy+=(cy-n.y)*.006;
       if(drag===n)return;n.x+=n.vx;n.y+=n.vy;n.vx*=.86;n.vy*=.86;
@@ -370,7 +379,7 @@ function netInit(){
   N.forEach(function(n){n.cx=n.x;n.cy=n.y;n.tx=n.x;n.ty=n.y});alpha=.05;
   var ge=svg.querySelector("#nete"),gn=svg.querySelector("#netn");
   ge.innerHTML="";gn.innerHTML="";
-  E.forEach(function(e){var l=document.createElementNS(NS,"line");l.setAttribute("class","ed");e.el=l;ge.appendChild(l)});
+  E.forEach(function(e){var l=document.createElementNS(NS,"line");l.setAttribute("class","ed"+(e.bond?" b":""));e.el=l;ge.appendChild(l)});
   function lab(n,side){var t=n.el.querySelector("text"),rr=n.rr;
     if(side==="r"){t.setAttribute("x",rr+5);t.setAttribute("y",4);t.setAttribute("text-anchor","start")}
     else if(side==="l"){t.setAttribute("x",-rr-5);t.setAttribute("y",4);t.setAttribute("text-anchor","end")}
@@ -382,8 +391,8 @@ function netInit(){
   function draw(){
     E.forEach(function(e){var A=N[e.a],B=N[e.b],on=NET.foc!==null&&(e.a===NET.foc||e.b===NET.foc);
       e.el.setAttribute("x1",A.x);e.el.setAttribute("y1",A.y);e.el.setAttribute("x2",B.x);e.el.setAttribute("y2",B.y);
-      var o=NET.foc===null?Math.min(.3,.05+e.w*.04):(on?.85:.03);e.el.style.strokeOpacity=Math.min(A.op,B.op)*o;
-      e.el.setAttribute("stroke-width",on?(1.5+e.w*1.1):(.6+e.w*.5));e.el.classList.toggle("on",on)});
+      var o=NET.foc===null?(e.bond?.6:.22):(on?.9:.03);e.el.style.strokeOpacity=Math.min(A.op,B.op)*o;
+      e.el.setAttribute("stroke-width",e.bond?(on?3.2:2.2):(on?1.6:.8));e.el.classList.toggle("on",on)});
     N.forEach(function(n){n.el.setAttribute("transform","translate("+n.x.toFixed(1)+" "+n.y.toFixed(1)+") scale("+n.s.toFixed(3)+")");n.el.style.opacity=n.op})}
   function loop(){
     var busy=false;
