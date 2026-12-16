@@ -42,7 +42,8 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 #ans p{margin:0 0 8px;color:var(--tx)}
 .ex{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 #heroBar .chip{display:inline-flex;align-items:center;gap:8px;padding-top:4px;padding-bottom:4px}
-#heroBar .chip .xb{background:#C23A34;border:0;color:#fff;font-size:20px;line-height:1;margin-left:8px;padding:0;width:30px;height:30px;min-width:30px;min-height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+#heroBar .chip .xb{position:relative;background:#C23A34;border:0;color:#fff;font-size:14px;line-height:1;margin:0 -6px 0 4px;padding:0;width:22px;height:22px;min-width:22px;min-height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+#heroBar .chip .xb::after{content:"";position:absolute;inset:-9px}
 .xb{background:transparent;border:0;color:inherit;font-size:26px;line-height:1;margin-left:8px;padding:4px 8px;min-width:36px;min-height:36px;cursor:pointer;opacity:.9}
 .xb:hover{background:#A82E29;color:#fff}
 body.dopen{overflow:hidden}
@@ -330,7 +331,7 @@ function rMap(keep){
   var y=YEARS[S.yi];
   if(!keep){if(LM)LM.closePopup();S.sel=null;S.usel=null;var up=$("#upop");if(up)up.hidden=true}
   $("#yl").textContent=y;$("#sl").value=S.yi;
-  $("#heroBar").innerHTML=S.hero?'<span class="chip" aria-pressed="true">Percorso: '+av(S.hero)+S.hero+'<button id="noh" class="xb" aria-label="Rimuovi il percorso di '+S.hero+'" title="Rimuovi percorso">×</button></span>':"";
+  $("#heroBar").innerHTML=S.hero?'<span class="chip" aria-pressed="true">'+S.hero+'<button id="noh" class="xb" aria-label="Rimuovi il percorso di '+S.hero+'" title="Rimuovi percorso">×</button></span>':"";
   var es=visible();
   $("#mapinfo").textContent=es.length+" eventi · "+ (S.hero?"percorso fino al "+y:"anno "+y);
   ensureMap();LG.clearLayers();
