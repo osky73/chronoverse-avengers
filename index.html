@@ -262,9 +262,9 @@ function fitTl(){
 var fitQ=0;function fitSoon(){if(fitQ)return;fitQ=requestAnimationFrame(function(){fitQ=0;fitTl()})}
 window.addEventListener("resize",fitSoon);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitSoon);
 function rTimeline(){
-  var chips='<div class="bar"><button class="chip" data-sf="-1" aria-pressed="'+(S.sagaF===null)+'">Tutte</button>'+SAGHE.map(function(s,i){return '<button class="chip" data-sf="'+i+'" aria-pressed="'+(S.sagaF===i)+'">'+sagaDot(i)+s.n+'</button>'}).join("")+'</div>';
+  var chips='<div class="leg" style="margin:0 0 14px">'+SAGHE.map(function(s,i){return '<span>'+sagaDot(i)+s.n+'</span>'}).join("")+'</div>';
   var cols=YEARS.map(function(y){
-    var es=EV.filter(function(e){return e.y===y&&(S.sagaF===null||e.s===S.sagaF)});
+    var es=EV.filter(function(e){return e.y===y&&true});
     if(!es.length)return "";
     return '<div class="col"><div class="yr">'+y+'</div><span class="dot"></span>'+es.map(evBtn).join("")+'</div>';
   }).join("");
