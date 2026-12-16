@@ -269,7 +269,7 @@ function rPers(){
   var hint='<p class="tag" style="margin:0 0 12px">Scegli un eroe per ricostruire la storia dal suo punto di vista.</p>',body='';
   if(h){
     var es=EV.filter(function(e){return e.h.indexOf(h)>=0});
-    body='<div class="card"><div class="hh">'+av(h,'lg')+'<h3>'+h+'</h3></div>'+(HB[h]?'<p class="bio">'+HB[h][0]+' <button class="lnk" id="mxb" aria-expanded="false">Altro</button></p><p class="more" hidden>'+HB[h][1]+'</p>':'')+'<p class="tag">'+es.length+' eventi · dal '+es[0].y+' al '+es[es.length-1].y+'</p><div class="list">'+es.map(rowBtn).join("")+'</div><p><button class="btn pri" id="trace">Traccia il percorso sulla mappa</button></p></div>';
+    body='<div class="card"><div class="hh">'+av(h,'lg')+'<h3>'+h+'</h3></div>'+(HB[h]?'<p class="bio">'+HB[h][0]+' <button class="lnk" id="mxb" aria-expanded="false">Altro</button></p><p class="more" hidden>'+HB[h][1]+'</p>':'')+'<p class="tag">'+es.length+' eventi · dal '+es[0].y+' al '+es[es.length-1].y+'</p><div class="list">'+es.map(rowBtn).join("")+'</div><p><button class="btn pri" id="trace">Mappa</button></p></div>';
   }
   $("#v-personaggi").innerHTML=hint+chips+body;
 }
