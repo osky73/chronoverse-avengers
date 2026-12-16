@@ -66,7 +66,10 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 .ask input:focus{outline:2px solid var(--go);outline-offset:1px}
 .ask .btn{padding:0 14px;border-radius:999px;font-size:13px;height:32px}
 #ans{margin-top:10px}
-#ans .card{padding:14px 16px}
+#ans .card{padding:14px 16px;position:relative}
+#ans .ax{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;border:1px solid #2a3350;background:#1a2030;color:var(--mu);font-size:15px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+#ans .ax:hover{color:var(--tx);border-color:var(--mu)}
+#ans .ax+p{padding-right:26px}
 #ans p{margin:0 0 8px;color:var(--tx)}
 .ex{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 #heroBar .chip{display:inline-flex;align-items:center;gap:8px;padding-top:4px;padding-bottom:4px}
@@ -746,7 +749,7 @@ function answer(q){
 function ask(q){
   var box=$("#ans"),mine=++askN;
   box.innerHTML='<p class="tag">Sto cercando la risposta…</p>';
-  var done=function(h){if(mine===askN)box.innerHTML=h};
+  var done=function(h){if(mine!==askN)return;box.innerHTML=h;var c=box.querySelector(".card");if(c)c.insertAdjacentHTML("afterbegin",'<button class="ax" type="button" aria-label="Chiudi la risposta" title="Chiudi">×</button>')};
   var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},18000);
   fetch("/api/chiedi",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q:q}),signal:ctl?ctl.signal:undefined})
    .then(function(r){if(!r.ok)throw 0;return r.json()})
@@ -757,7 +760,7 @@ function ask(q){
 var askN=0;
 $("#askf").addEventListener("submit",function(ev){ev.preventDefault();var q=$("#askq").value.trim();if(!q)return;ask(q)});
 document.addEventListener("click",function(ev){if(ev.target.id==="drawer"){$("#drawer").classList.remove("on");document.body.classList.remove("dopen");return}var m=ev.target.closest("#mxb");if(m){var p=m.parentElement.nextElementSibling,o=p.hidden;p.hidden=!o;m.textContent=o?"meno":"altro";m.setAttribute("aria-expanded",o)}});
-document.addEventListener("click",function(ev){var b=ev.target.closest("[data-q]");if(b){$("#askq").value=b.dataset.q;ask(b.dataset.q)}});
+document.addEventListener("click",function(ev){if(ev.target.closest("#ans .ax")){askN++;$("#ans").innerHTML="";return}var b=ev.target.closest("[data-q]");if(b){$("#askq").value=b.dataset.q;ask(b.dataset.q)}});
 show("timeline");
 function setHH(){document.documentElement.style.setProperty("--vw",document.documentElement.clientWidth+"px");var h=document.querySelector("header");if(h)document.documentElement.style.setProperty("--hh",Math.round(h.getBoundingClientRect().bottom)+"px")}
 setHH();addEventListener("resize",setHH);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(setHH);
