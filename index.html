@@ -73,8 +73,9 @@ main{max-width:1100px;margin:0 auto;padding:8px 24px 60px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
 .chip{background:var(--sf);border:1px solid var(--bd);border-radius:999px;padding:4px 14px;font-size:13px}
 .chip[aria-pressed=true]{background:var(--sf2);border-color:var(--go);color:var(--go)}
-.tl{overflow-x:auto;padding:8px 0 20px;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);background:var(--sf);border-radius:12px;position:relative}
-.tl-in{display:flex;gap:0;padding:0 24px;min-width:max-content;position:relative}
+.tl{overflow-x:auto;overflow-y:hidden;transition:height .25s ease;scrollbar-width:thin;scrollbar-color:#3a4560 transparent;padding:8px 0 20px;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);background:var(--sf);border-radius:12px;position:relative}
+.tl::-webkit-scrollbar{height:8px}.tl::-webkit-scrollbar-track{background:transparent}.tl::-webkit-scrollbar-thumb{background:#3a4560;border-radius:8px}
+.tl-in{display:flex;align-items:flex-start;gap:0;padding:0 24px;min-width:max-content;position:relative}
 .tl-in:before{content:"";position:absolute;left:0;right:0;top:44px;height:2px;background:var(--bd)}
 .col{width:230px;padding:0 10px;position:relative}
 .yr{font-family:"JetBrains Mono";font-size:13px;color:var(--mu);padding-top:14px;height:34px}
@@ -233,6 +234,16 @@ function sagaDot(s){return '<i class="bd" style="background:'+SAGHE[s].c+'"></i>
 function evBtn(e){return '<button class="ev" data-e="'+e.i+'"><small class="mono">'+sagaDot(e.s)+e.y+'</small><strong>'+e.t+'</strong><small>'+e.f+'</small></button>'}
 function rowBtn(e){return '<button class="row" data-e="'+e.i+'"><span class="mono">'+e.y+'</span><span>'+e.t+'</span></button>'}
 
+function fitTl(){
+  var tl=document.querySelector(".tl");if(!tl||!tl.offsetParent)return;
+  var r=tl.getBoundingClientRect(),h=0;
+  tl.querySelectorAll(".col").forEach(function(c){var b=c.getBoundingClientRect();if(b.right>r.left+12&&b.left<r.right-12)h=Math.max(h,c.offsetHeight)});
+  if(!h)return;
+  var cs=getComputedStyle(tl),pad=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),bar=tl.offsetHeight-tl.clientHeight;
+  tl.style.height=Math.ceil(h+pad+bar+2)+"px";
+}
+var fitQ=0;function fitSoon(){if(fitQ)return;fitQ=requestAnimationFrame(function(){fitQ=0;fitTl()})}
+window.addEventListener("resize",fitSoon);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitSoon);
 function rTimeline(){
   var chips='<div class="bar"><button class="chip" data-sf="-1" aria-pressed="'+(S.sagaF===null)+'">Tutte</button>'+SAGHE.map(function(s,i){return '<button class="chip" data-sf="'+i+'" aria-pressed="'+(S.sagaF===i)+'">'+sagaDot(i)+s.n+'</button>'}).join("")+'</div>';
   var cols=YEARS.map(function(y){
@@ -241,6 +252,8 @@ function rTimeline(){
     return '<div class="col"><div class="yr">'+y+'</div><span class="dot"></span>'+es.map(evBtn).join("")+'</div>';
   }).join("");
   $("#v-timeline").innerHTML=chips+'<div class="tl" tabindex="0" aria-label="Timeline scorrevole"><div class="tl-in">'+cols+'</div></div><p class="tag">Scorri in orizzontale. Clicca un evento per aprire la scheda.</p>';
+  var t=$(".tl");if(t){t.addEventListener("scroll",fitSoon,{passive:true})}
+  fitSoon();setTimeout(fitSoon,300);
 }
 function rSaghe(){
   $("#v-saghe").innerHTML='<div class="grid">'+SAGHE.map(function(s,i){
