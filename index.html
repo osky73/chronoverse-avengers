@@ -47,7 +47,7 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 .xb:hover{opacity:1;color:var(--ac)}
 body.dopen{overflow:hidden}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--sf);color:var(--tx);box-shadow:0 6px 24px rgba(0,0,0,.5)}
-.leaflet-popup-content{margin:12px 14px;font-family:'DM Sans',sans-serif}
+.leaflet-popup-content{margin:10px 12px;overscroll-behavior:contain;font-family:'DM Sans',sans-serif}
 .leaflet-container a.leaflet-popup-close-button{color:var(--mu)}
 .pp b{font-family:'Bricolage Grotesque';font-size:16px;display:block;margin-bottom:2px}
 .pp .pt{font-size:12px;color:var(--mu);margin:4px 0}
@@ -55,7 +55,7 @@ body.dopen{overflow:hidden}
 .sm{font-size:13px;line-height:1.4;margin:6px 0 8px;color:var(--tx);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pp .row{margin-top:4px;padding:6px 10px;font-size:13px}
 .hit{cursor:pointer}
-.upop{position:absolute;z-index:5;width:240px;max-width:86%;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.upop{position:absolute;z-index:5;width:240px;max-width:calc(100% - 16px);background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
 .upop[hidden]{display:none}
 .upop b{font-family:'Bricolage Grotesque';font-size:16px;display:block;margin-bottom:2px;padding-right:22px}
 .upop .pt{font-size:12px;color:var(--mu);margin:4px 0}
@@ -386,7 +386,7 @@ function pickPlace(k){
   var h='<div class="pp"><b>'+esc(pl.n)+'</b><div class="pt"><span style="color:'+SC[stAt(k,y)]+'">'+stAt(k,y).charAt(0).toUpperCase()+stAt(k,y).slice(1)+'</span> nel '+y+'</div>'+sumTxt(list,y)+
     list.map(function(e){return '<button class="row" data-e="'+e.i+'"><span class="mono">'+e.y+'</span><span>'+esc(e.t)+'</span></button>'}).join("")+'</div>';
   LM.setView(pl.ll,Math.max(LM.getZoom(),3),{animate:false});
-  var pp=L.popup({closeButton:true,autoPanPadding:[40,40],maxWidth:280,offset:[0,-6]}).setLatLng(pl.ll).setContent(h);
+  var sz=LM.getSize(),pp=L.popup({closeButton:true,autoPanPaddingTopLeft:[12,12],autoPanPaddingBottomRight:[12,12],maxWidth:Math.max(180,Math.min(280,sz.x-64)),maxHeight:Math.max(140,sz.y-90),offset:[0,-6]}).setLatLng(pl.ll).setContent(h);
   rMap(true);
   pp.openOn(LM);
 }
@@ -402,6 +402,8 @@ function pickNode(id){
   cx=Math.min(st.width-pw/2-8,Math.max(pw/2+8,cx));
   el.style.left=cx+"px";el.style.width=pw+"px";
   if(cy<st.height*.4){el.style.top=(cy+40)+"px";el.style.transform="translate(-50%,0)"}else{el.style.top=(cy-38)+"px";el.style.transform="translate(-50%,-100%)"}
+  el.style.maxHeight=(st.height-16)+"px";el.style.overflowY="auto";
+  var r=el.getBoundingClientRect(),dy=0;if(r.top<st.top+8)dy=st.top+8-r.top;else if(r.bottom>st.bottom-8)dy=st.bottom-8-r.bottom;if(dy)el.style.top=(parseFloat(el.style.top)+dy)+"px";
   rMap(true);
 }
 function closeNode(){S.usel=null;var el=$("#upop");if(el){el.hidden=true}rMap(true)}
