@@ -74,7 +74,6 @@ body.dopen{overflow:hidden}
 .av.lg{width:64px;height:64px;font-size:22px;margin:0 14px 0 0}
 .hh{display:flex;align-items:center;margin-bottom:8px}
 .chip .av{width:20px;height:20px;font-size:9px;margin-right:6px}
-.dot{box-shadow:0 0 12px var(--go)}
 .hero p.s{color:var(--mu);max-width:620px;margin:14px 0 0}
 body{overflow-x:clip}
 .stage{position:relative;z-index:0;isolation:isolate}
@@ -87,14 +86,15 @@ main{max-width:1100px;margin:0 auto;padding:8px 24px 60px}
 .tl::-webkit-scrollbar{display:none;height:0}
 .tl::-webkit-scrollbar-x{display:none}.tl::-webkit-scrollbar-track{background:transparent}.tl::-webkit-scrollbar-thumb{background:#3a4560;border-radius:8px}
 .tl-in{display:flex;align-items:flex-start;gap:0;--pd:max(14px,calc((var(--vw,100vw) - 1100px)/2 + 24px));padding:0 var(--pd);min-width:max-content;position:relative}
-.tl-in:before{content:"";position:absolute;left:calc(var(--pd) + 27px);right:calc(var(--pd) + 203px);top:44px;height:2px;background:var(--bd)}
+.tl-in:before{content:"";position:absolute;left:calc(var(--pd) + 27px);right:calc(var(--pd) + 203px);top:44px;height:2px;background:#3a4560}
 .col{width:230px;padding:0 10px;position:relative}
 .yr{font-family:"JetBrains Mono";font-size:13px;color:var(--mu);padding-top:14px;height:34px}
-.dot{position:absolute;top:38px;left:20px;width:14px;height:14px;border-radius:50%;background:var(--go);border:3px solid var(--bg)}
+.dot{position:absolute;top:38px;left:20px;width:14px;height:14px;border-radius:50%;background:#3a4560;border:0}
 .ev{display:block;width:100%;text-align:left;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin:0 0 8px}
 .col .ev:first-of-type{margin-top:30px}
-.ev:hover{border-color:var(--go)}
-.ev small{display:block;color:var(--mu);font-size:12px}
+.ev:hover{filter:brightness(1.08)}
+.ev small{display:block;color:#10131C;opacity:.78;font-size:12px}
+.ev strong{color:#10131C}
 .ev strong{font-family:"Bricolage Grotesque";font-size:15px;display:block;margin:2px 0}
 .bd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
@@ -265,7 +265,7 @@ function pad(n){return String(n+1).padStart(3,"0")}
 function stB(st,y){return st==='attivo'?'':'<div class="pt">'+st.charAt(0).toUpperCase()+st.slice(1)+' nel '+y+'</div>'}
 function stAt(id,y){var l=PL[id].st||[[0,"attivo"]],r="attivo";l.forEach(function(x){if(y>=x[0])r=x[1]});return r}
 function sagaDot(s){return '<i class="bd" style="background:'+SAGHE[s].c+'"></i>'}
-function evBtn(e){return '<button class="ev" data-e="'+e.i+'"><small class="mono">'+sagaDot(e.s)+e.y+'</small><strong>'+e.t+'</strong><small>'+e.f+'</small></button>'}
+function evBtn(e){return '<button class="ev" data-e="'+e.i+'" style="background:'+SAGHE[e.s].c+';border-color:'+SAGHE[e.s].c+'"><small class="mono">'+e.y+'</small><strong>'+e.t+'</strong><small>'+e.f+'</small></button>'}
 function rowBtn(e){return '<button class="row" data-e="'+e.i+'"><span class="mono">'+e.y+'</span><span>'+e.t+'</span></button>'}
 
 function fitTl(){
