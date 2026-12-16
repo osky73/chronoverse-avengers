@@ -473,7 +473,7 @@ function rSaghe(){
     var a=es[0].y,b=es[es.length-1].y;
     var hs=[];es.forEach(function(e){e.h.forEach(function(h){if(hs.indexOf(h)<0)hs.push(h)})});
     return '<div class="card" style="border-top:3px solid '+s.c+'"><span class="tag mono">'+a+' – '+b+' · '+es.length+' film</span><h3>'+s.n+'</h3><p>'+s.d+'</p><p class="tag">'+(hs.slice(0,6).join(", ")||"Nuovi protagonisti")+'</p><p><button class="lnk" data-sg="'+i+'" style="background:'+s.c+';color:#10131C">Riassunto</button></p><div class="list">'+es.map(rowBtn).join("")+'</div></div>';
-  }).join("")+'</div>'+'<div class="net fnet"><h3>Rete dei film</h3><p class="tag">Ogni filo collega due film della trama. Clicca un film per metterlo al centro: sui suoi fili compaiono un pallino con il numero dei personaggi presenti in entrambi i film e un pallino (i) con il motivo del collegamento. Clicca un pallino per aprire la scheda.</p><div id="fnbar" class="netbar"></div><svg id="fnsvg" viewBox="0 0 1300 860" role="img" aria-label="Rete di connessioni tra i film"><g id="fne"></g><g id="fnn"></g><g id="fnb"></g></svg><div id="fncard" class="upop fpop" hidden></div></div>';
+  }).join("")+'</div>'+'<div class="net fnet"><h3>Rete dei film</h3><p class="tag">Ogni filo collega due film della trama. Clicca un film per metterlo al centro: sui suoi fili compaiono un pallino con il numero dei personaggi presenti in entrambi i film e un pallino (i) con il motivo del collegamento. Passa sopra un pallino per leggere la scheda.</p><div id="fnbar" class="netbar"></div><svg id="fnsvg" viewBox="0 0 1300 860" role="img" aria-label="Rete di connessioni tra i film"><g id="fne"></g><g id="fnn"></g><g id="fnb"></g></svg><div id="fncard" class="netcard" hidden></div></div>';
   filmNet();
 }
 var SHORT={"Guardiani della Galassia Vol. 2":"Guardiani Vol. 2","Guardiani della Galassia Vol. 3":"Guardiani Vol. 3","Ant-Man and the Wasp: Quantumania":"Quantumania","Captain America: Brave New World":"Brave New World","Doctor Strange nel multiverso della follia":"Multiverse of Madness","Shang-Chi e la leggenda dei Dieci Anelli":"Shang-Chi","The Falcon and the Winter Soldier":"Falcon e Winter Soldier","Black Panther: Wakanda Forever":"Wakanda Forever","I Guardiani della Galassia":"I Guardiani"};
@@ -561,17 +561,14 @@ function filmNet(){
   function openCard(e,g,kind){
     if(open&&open.g===g){closeCard();return}
     var a=N[e.a].e,b=N[e.b].e;
-    card.innerHTML='<button class="upx" data-fx="1" aria-label="Chiudi">×</button><b>'+esc(ft(a))+' ↔ '+esc(ft(b))+'</b>'+
-      (kind==="c"?'<div class="pt">Personaggi presenti in entrambi i film ('+e.sh.length+')</div><div>'+e.sh.map(esc).join(", ")+'</div>':'<div class="pt">Perché sono collegati</div><div>'+esc(e.t)+'</div>');
+    card.innerHTML='<b>'+esc(ft(a))+' ↔ '+esc(ft(b))+'</b><span class="tag">'+(kind==="c"?'Personaggi presenti in entrambi i film ('+e.sh.length+')':'Perché sono collegati')+'</span><p>'+(kind==="c"?e.sh.map(esc).join(", "):esc(e.t))+'</p>';
     card.hidden=false;open={g:g};place()}
-  svg.addEventListener("mouseover",function(ev){var g=ev.target.closest(".fn");if(g&&foc===null){hov=+g.dataset.n;draw()}});
-  svg.addEventListener("mouseout",function(ev){if(ev.target.closest(".fn")&&foc===null){hov=null;draw()}});
+  svg.addEventListener("mouseover",function(ev){var b=ev.target.closest(".fb");if(b){open=null;openCard(E[+b.dataset.ei],b,b.dataset.k);return}var g=ev.target.closest(".fn");if(g&&foc===null){hov=+g.dataset.n;draw()}});
+  svg.addEventListener("mouseout",function(ev){if(ev.target.closest(".fb")){closeCard();return}if(ev.target.closest(".fn")&&foc===null){hov=null;draw()}});
   svg.addEventListener("click",function(ev){
-    var b=ev.target.closest(".fb");if(b){openCard(E[+b.dataset.ei],b,b.dataset.k);return}
     var g=ev.target.closest(".fn");closeCard();if(!g)return;var i=+g.dataset.n;hov=null;focus(foc===i?null:i)});
   svg.addEventListener("keydown",function(ev){if(ev.key==="Enter"){var g=ev.target.closest(".fn");if(g){var i=+g.dataset.n;focus(foc===i?null:i)}}});
-  card.addEventListener("click",function(ev){if(ev.target.closest("[data-fx]"))closeCard()});
-  bar.addEventListener("click",function(ev){if(ev.target.id==="fnall")focus(null)});
+    bar.addEventListener("click",function(ev){if(ev.target.id==="fnall")focus(null)});
   head();draw();
 }
 function heroCard(h){
