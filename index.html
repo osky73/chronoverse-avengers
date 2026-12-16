@@ -118,6 +118,8 @@ main{max-width:1100px;margin:0 auto;padding:8px 24px 60px}
 .mapbar{margin-bottom:10px}
 .sw{position:relative;padding-top:38px}
 .ybub{position:absolute;top:0;left:calc(11px + (100% - 22px)*var(--p,0));transform:translateX(-50%);background:var(--ac);color:#fff;font:500 14px 'JetBrains Mono',monospace;padding:4px 10px;border-radius:10px;line-height:1.2;pointer-events:none}
+.cnt{position:absolute;top:66px;left:calc(11px + (100% - 22px)*var(--p,0));transform:translateX(-50%);font-size:12px;color:var(--mu);white-space:nowrap;pointer-events:none}
+.sw{padding-bottom:22px}
 .ybub::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--ac)}
 #sl{-webkit-appearance:none;appearance:none;display:block;width:100%;height:26px;margin:0;background:transparent;cursor:pointer}
 #sl::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#3a4560}
@@ -193,10 +195,10 @@ footer{max-width:1100px;margin:0 auto;padding:20px 24px 40px;color:var(--mu);fon
   <div id="v-saghe" class="view hidden"></div>
   <div id="v-personaggi" class="view hidden"></div>
   <div id="v-mappa" class="view hidden">
-    <div class="mapbar"><div class="sw" id="sw"><span class="ybub" id="yl"></span><input type="range" id="sl" min="0" value="0" aria-label="Anno"></div></div>
+    <div class="mapbar"><div class="sw" id="sw"><span class="ybub" id="yl"></span><input type="range" id="sl" min="0" value="0" aria-label="Anno"><span class="cnt mono" id="mapinfo"></span></div></div>
     <div class="bar" id="heroBar"></div>
     <div class="stage" id="stage"><div id="lmap"></div><div id="upop" class="upop" hidden></div><svg id="uni" viewBox="0 0 680 520" role="img" aria-label="Schema dell'universo"></svg></div>
-    <div class="leg"><span id="mapinfo"></span><span>Rimpicciolisci la mappa per passare all'universo, ingrandisci per tornare.</span></div>
+    <div class="leg"><span>Rimpicciolisci la mappa per passare all'universo, ingrandisci per tornare.</span></div>
   </div>
 </main>
 <nav class="bnav"><button data-v="timeline" aria-label="Timeline"><svg class="ic" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.500" width="18" height="16.500" rx="2.500"/><path d="M3 9.500h18" stroke-width="3.200"/><path d="M8 2.500v4M16 2.500v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.500h.01M12 17.500h.01" stroke-width="2.400"/></svg></button><button data-v="saghe" aria-label="Saghe"><svg class="ic" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3 5v13c4-.5 7 0 9 1.500 2-1.500 5-2 9-1.500V5c-4-.5-7 0-9 1.500z"/><path d="M12 6.500v13"/></svg></button><button data-v="personaggi" aria-label="Personaggi"><svg class="ic" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7" r="2.6"/><path d="M3 20v-4.5A3.5 3.5 0 0 1 6.5 12h3a3.5 3.5 0 0 1 3.5 3.5V20"/><circle cx="17" cy="9" r="2.2"/><path d="M15.5 13.2c.5-.2 1-.2 1.5-.2h.5a3.5 3.5 0 0 1 3.5 3.5V20"/></svg></button><button data-v="mappa" aria-label="Mappa"><svg class="ic" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button></nav>
@@ -343,7 +345,7 @@ function rMap(keep){
   $("#yl").textContent=y;$("#sl").value=S.yi;$("#sw").style.setProperty("--p",S.yi/Math.max(1,YEARS.length-1));
   $("#heroBar").innerHTML=S.hero?'<span class="chip" aria-pressed="true">'+S.hero+'<button id="noh" class="xb" aria-label="Rimuovi il percorso di '+S.hero+'" title="Rimuovi percorso">×</button></span>':"";
   var es=visible();
-  $("#mapinfo").textContent=es.length+" eventi · "+ (S.hero?"percorso fino al "+y:"anno "+y);
+  $("#mapinfo").textContent=es.length+(es.length===1?" evento":" eventi");
   ensureMap();LG.clearLayers();
   var byP={};es.forEach(function(e){(byP[e.p]=byP[e.p]||[]).push(e)});
   Object.keys(PL).forEach(function(k){
