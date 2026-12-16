@@ -309,7 +309,7 @@ function rPers(){
   $("#v-personaggi").innerHTML=hint+chips;
 }
 
-var LM=null,LG=null;
+var LM=null,LG=null,FIT=false;
 function ensureMap(){
   if(LM)return;
   var coarse=window.matchMedia&&matchMedia("(pointer:coarse)").matches;
@@ -318,7 +318,7 @@ function ensureMap(){
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors",maxZoom:8,className:"dk"}).addTo(LM);
   LG=L.layerGroup().addTo(LM);
   LM.on("popupclose",function(){if(S.sel){S.sel=null;rMap(true)}});
-  LM.on("zoomend",function(){if(LM.getZoom()<=1)toUni()});
+  LM.on("zoomend",function(){if(!FIT&&LM.getZoom()<=1)toUni()});
   $("#lmap").addEventListener("wheel",function(e){if(e.deltaY>0&&LM.getZoom()<=1)toUni()},{passive:true});
 }
 function visible(){
@@ -352,8 +352,10 @@ function rMap(keep){
   if(!keep&&LM){
     var ep=es.map(function(e){return PL[e.p]}).filter(function(p){return p.t==="e"}).map(function(p){return p.ll});
     if(ep.length){LM.invalidateSize();
-      if(ep.length===1)LM.setView(ep[0],4,{animate:true,duration:.4});
-      else LM.fitBounds(L.latLngBounds(ep),{padding:[40,40],maxZoom:5,animate:true,duration:.4});}
+      FIT=true;
+      if(ep.length===1)LM.setView(ep[0],4,{animate:false});
+      else{LM.fitBounds(L.latLngBounds(ep),{padding:[40,40],maxZoom:5,animate:false});if(LM.getZoom()<2)LM.setView(LM.getCenter(),2,{animate:false})}
+      FIT=false;}
   }
   drawUni(es,y);
 }
