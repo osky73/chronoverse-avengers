@@ -134,6 +134,7 @@ main{max-width:1100px;margin:0 auto;padding:8px 24px 60px}
 .x:hover{border-color:#C23A34;color:#C23A34}
 .nav2{display:flex;gap:8px;margin-top:20px}
 .nav2 .btn{flex:1;text-align:left;font-size:13px}
+.nav2 .btn[data-e]:last-child{text-align:right}
 footer{max-width:1100px;margin:0 auto;padding:20px 24px 40px;color:var(--mu);font-size:12px;border-top:1px solid var(--bd)}
 .dk{filter:invert(1) hue-rotate(200deg) saturate(.55) brightness(.9) contrast(.95)}
 .leaflet-container{background:#0b0e15;font-family:'DM Sans',sans-serif}
@@ -359,7 +360,7 @@ function drawUni(es,y){
 function openEv(i){
   var e=EV[i],pl=PL[e.p];
   var pv=EV[i-1],nx=EV[i+1];
-  $("#dc").innerHTML='<span class="tag mono">'+sagaDot(e.s)+SAGHE[e.s].n+'</span><h2>'+e.t+'</h2><div class="tag mono">'+e.y+' · '+(i+1)+'° evento</div>'+(e.f!==e.t?'<p class="tag">'+e.f+'</p>':'')+'<h4>La trama</h4><p>'+e.d+(e.x?' '+'<button class="lnk" id="mxb" aria-expanded="false">altro</button>':'')+'</p>'+(e.x?'<p class="more" hidden>'+e.x+'</p>':'')+'<h4>Eroi coinvolti</h4><div class="bar">'+(e.h.length?e.h.map(function(h){return '<button class="chip" data-gh="'+h+'">'+av(h)+h+'</button>'}).join(""):'<span class="tag">Nuovi protagonisti</span>')+'</div><h4>Luogo</h4><p>'+pl.n+' <span class="tag">('+stAt(e.p,e.y)+')</span></p><button class="btn pri" data-gm="'+i+'">Vedi sulla mappa</button><div class="nav2">'+(pv?'<button class="btn" data-e="'+pv.i+'">← '+pv.t+'</button>':"")+(nx?'<button class="btn" data-e="'+nx.i+'">'+nx.t+' →</button>':"")+'</div>';
+  $("#dc").innerHTML='<span class="tag mono">'+sagaDot(e.s)+SAGHE[e.s].n+'</span><h2>'+e.t+'</h2><div class="tag mono">'+e.y+' · '+(i+1)+'° evento</div>'+(e.f!==e.t?'<p class="tag">'+e.f+'</p>':'')+'<h4>La trama</h4><p>'+e.d+(e.x?' '+'<button class="lnk" id="mxb" aria-expanded="false">altro</button>':'')+'</p>'+(e.x?'<p class="more" hidden>'+e.x+'</p>':'')+'<h4>Eroi coinvolti</h4><div class="bar">'+(e.h.length?e.h.map(function(h){return '<button class="chip" data-gh="'+h+'">'+av(h)+h+'</button>'}).join(""):'<span class="tag">Nuovi protagonisti</span>')+'</div><h4>Luogo</h4><p>'+pl.n+' <span class="tag">('+stAt(e.p,e.y)+')</span></p><button class="btn pri" data-gm="'+i+'">Mappa</button><div class="nav2">'+(pv?'<button class="btn" data-e="'+pv.i+'">← precedente</button>':"")+(nx?'<button class="btn" data-e="'+nx.i+'">prossimo →</button>':"")+'</div>';
   $("#dc").scrollTop=0;$("#drawer").classList.add("on");document.body.classList.add("dopen");
 }
 function sumTxt(list,y){
