@@ -58,15 +58,16 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 #fnsvg .ed{fill:none;stroke:#9AA3B5;stroke-linecap:round;stroke-dasharray:2 6;stroke-width:1.1;stroke-opacity:.45}
 #fnsvg .ed.on{stroke:#D94B45;stroke-opacity:.95;stroke-width:2}
 #fnsvg .fn{cursor:pointer}
-#fnsvg .fn text{pointer-events:none;fill:#E7EAF0;font:500 12.5px 'DM Sans',sans-serif;paint-order:stroke;stroke:#10131C;stroke-width:4px;stroke-linejoin:round}
-#fnsvg .fn circle{stroke:none}
+#fnsvg .fn text{pointer-events:none;fill:#10131C;font:600 12px 'DM Sans',sans-serif}
+#fnsvg .fn rect{stroke:#10131C;stroke-width:1.5}
+.fpop{position:absolute;width:260px}
+.fpop div:not(.pt){font-size:13px;line-height:1.45;color:var(--tx)}
 #fnsvg .fn:focus{outline:none}
 #fnsvg .fb{cursor:help}
 #fnsvg .fb circle{fill:#05070B;stroke:#D5A64A;stroke-width:1.8}
 #fnsvg .fb.i circle{stroke:#E7EAF0}
 #fnsvg .fb text{fill:#E7EAF0;font:600 10.5px 'JetBrains Mono',monospace}
 #fnsvg .fb.i text{font:italic 700 12px Georgia,serif}
-#fnsvg .fn.bg text{opacity:0}
 .netbar{display:flex;align-items:center;gap:12px;min-height:40px;margin:8px 0}
 .netbar b{font-family:"Bricolage Grotesque";font-size:18px}
 .sel button{text-align:left;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
@@ -429,52 +430,50 @@ function rSaghe(){
     var a=es[0].y,b=es[es.length-1].y;
     var hs=[];es.forEach(function(e){e.h.forEach(function(h){if(hs.indexOf(h)<0)hs.push(h)})});
     return '<div class="card" style="border-top:3px solid '+s.c+'"><span class="tag mono">'+a+' – '+b+' · '+es.length+' film</span><h3>'+s.n+'</h3><p>'+s.d+'</p><p class="tag">'+(hs.slice(0,6).join(", ")||"Nuovi protagonisti")+'</p><p><button class="lnk" data-sg="'+i+'" style="background:'+s.c+';color:#10131C">Riassunto</button></p><div class="list">'+es.map(rowBtn).join("")+'</div></div>';
-  }).join("")+'</div>'+'<div class="net fnet"><h3>Rete dei film</h3><p class="tag">Ogni filo collega due film della trama. Clicca un film per metterlo al centro: sui suoi fili compaiono un pallino con il numero dei personaggi in comune e un pallino (i) con il motivo del collegamento. Passa il mouse sui pallini per leggerli.</p><div id="fnbar" class="netbar"></div><svg id="fnsvg" viewBox="0 0 1300 860" role="img" aria-label="Rete di connessioni tra i film"><g id="fne"></g><g id="fnb"></g><g id="fnn"></g></svg><div id="fncard" class="netcard" hidden></div></div>';
+  }).join("")+'</div>'+'<div class="net fnet"><h3>Rete dei film</h3><p class="tag">Ogni filo collega due film della trama. Clicca un film per metterlo al centro: sui suoi fili compaiono un pallino con il numero dei personaggi in comune e un pallino (i) con il motivo del collegamento. Clicca un pallino per aprire la scheda.</p><div id="fnbar" class="netbar"></div><svg id="fnsvg" viewBox="0 0 1300 860" role="img" aria-label="Rete di connessioni tra i film"><g id="fne"></g><g id="fnn"></g><g id="fnb"></g></svg><div id="fncard" class="upop fpop" hidden></div></div>';
   filmNet();
 }
 var SHORT={"Guardiani della Galassia Vol. 2":"Guardiani Vol. 2","Guardiani della Galassia Vol. 3":"Guardiani Vol. 3","Ant-Man and the Wasp: Quantumania":"Quantumania","Captain America: Brave New World":"Brave New World","Doctor Strange nel multiverso della follia":"Multiverse of Madness","Shang-Chi e la leggenda dei Dieci Anelli":"Shang-Chi","The Falcon and the Winter Soldier":"Falcon e Winter Soldier","Black Panther: Wakanda Forever":"Wakanda Forever","I Guardiani della Galassia":"I Guardiani"};
 function filmNet(){
   var svg=document.querySelector("#fnsvg");if(!svg)return;
   var W=1300,H=860,NS="http://www.w3.org/2000/svg",byT={};EV.forEach(function(e){byT[e.t]=e});
-  var N=EV.map(function(e,i){var a=i*2.399963,r=60+14*Math.sqrt(i+1)*3.2,lbl=SHORT[e.t]||(e.t.length>26?e.t.slice(0,25)+"…":e.t);
-    return {e:e,x:W/2+r*Math.cos(a),y:H/2+r*Math.sin(a),vx:0,vy:0,rr:7,lw:lbl.length*6.4+4,lbl:lbl,c:SAGHE[e.s].c}});
+  var N=EV.map(function(e,i){var a=i*2.399963,r=60+14*Math.sqrt(i+1)*3.2,lbl=SHORT[e.t]||(e.t.length>24?e.t.slice(0,23)+"…":e.t);
+    return {e:e,x:W/2+r*Math.cos(a),y:H/2+r*Math.sin(a),vx:0,vy:0,w:lbl.length*6.5+22,h:26,lbl:lbl,c:SAGHE[e.s].c}});
   var idx={};N.forEach(function(n,i){idx[n.e.t]=i});
   var E=[];FL.forEach(function(l){var a=byT[l[0]],b=byT[l[1]];if(!a||!b)return;
     var sh=a.h.filter(function(h){return b.h.indexOf(h)>=0});E.push({a:idx[l[0]],b:idx[l[1]],t:l[2],sh:sh})});
-  var deg=N.map(function(){return 0});E.forEach(function(e){deg[e.a]++;deg[e.b]++});
-  N.forEach(function(n,i){n.rr=6+Math.min(6,deg[i]*.9)});
   var alpha=1;
   function sim(){
     var k=Math.max(alpha,.05);
-    for(var i=0;i<N.length;i++)for(var j=i+1;j<N.length;j++){var A=N[i],B=N[j],dx=A.x-B.x,dy=A.y-B.y,d2=dx*dx+dy*dy+.5,d=Math.sqrt(d2),f=70000/d2*k,fx=dx/d*f,fy=dy/d*f;
+    for(var i=0;i<N.length;i++)for(var j=i+1;j<N.length;j++){var A=N[i],B=N[j],dx=A.x-B.x,dy=A.y-B.y,d2=dx*dx+dy*dy+.5,d=Math.sqrt(d2),f=60000/d2*k,fx=dx/d*f,fy=dy/d*f;
       A.vx+=fx;A.vy+=fy;B.vx-=fx;B.vy-=fy;
-      var ox=Math.min(A.x+A.rr+A.lw,B.x+B.rr+B.lw)-Math.max(A.x-A.rr,B.x-B.rr)+10,oy=26-Math.abs(dy);
-      if(ox>0&&oy>0){if(oy<ox*.5){var sg=dy>=0?1:-1;A.vy+=sg*1.4;B.vy-=sg*1.4}else{var sg2=dx>=0?1:-1;A.vx+=sg2*1;B.vx-=sg2*1}}}
-    E.forEach(function(e){var A=N[e.a],B=N[e.b],dx=B.x-A.x,dy=B.y-A.y,d=Math.sqrt(dx*dx+dy*dy)+.01,f=(d-190)*.007*k;
+      var ox=(A.w+B.w)/2+14-Math.abs(dx),oy=A.h+12-Math.abs(dy);
+      if(ox>0&&oy>0){if(oy<ox*.6){var sg=dy>=0?1:-1;A.vy+=sg*1.6;B.vy-=sg*1.6}else{var sg2=dx>=0?1:-1;A.vx+=sg2*1.2;B.vx-=sg2*1.2}}}
+    E.forEach(function(e){var A=N[e.a],B=N[e.b],dx=B.x-A.x,dy=B.y-A.y,d=Math.sqrt(dx*dx+dy*dy)+.01,f=(d-230)*.006*k;
       A.vx+=dx/d*f;A.vy+=dy/d*f;B.vx-=dx/d*f;B.vy-=dy/d*f});
-    N.forEach(function(n){n.vx+=(W/2-n.lw/2-n.x)*.0013;n.vy+=(H/2-n.y)*.0022;n.x+=n.vx;n.y+=n.vy;n.vx*=.86;n.vy*=.86;
-      n.x=Math.max(30,Math.min(W-n.lw-30,n.x));n.y=Math.max(24,Math.min(H-24,n.y))});
+    N.forEach(function(n){n.vx+=(W/2-n.x)*.0013;n.vy+=(H/2-n.y)*.0022;n.x+=n.vx;n.y+=n.vy;n.vx*=.86;n.vy*=.86;
+      n.x=Math.max(n.w/2+20,Math.min(W-n.w/2-20,n.x));n.y=Math.max(30,Math.min(H-30,n.y))});
     alpha*=.992}
   for(var it=0;it<500;it++)sim();
-  (function(){var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;N.forEach(function(n){x0=Math.min(x0,n.x);x1=Math.max(x1,n.x+n.lw);y0=Math.min(y0,n.y);y1=Math.max(y1,n.y)});
-    var sx=(W-90)/((x1-x0)||1),sy=(H-80)/((y1-y0)||1);N.forEach(function(n){n.x=45+(n.x-x0)*sx;n.y=40+(n.y-y0)*sy});
+  (function(){var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;N.forEach(function(n){x0=Math.min(x0,n.x-n.w/2);x1=Math.max(x1,n.x+n.w/2);y0=Math.min(y0,n.y);y1=Math.max(y1,n.y)});
+    var sx=(W-60)/((x1-x0)||1),sy=(H-70)/((y1-y0)||1);N.forEach(function(n){n.x=30+(n.x-x0)*sx;n.y=35+(n.y-y0)*sy});
     alpha=.15;for(var q=0;q<80;q++)sim()})();
   var ge=svg.querySelector("#fne"),gn=svg.querySelector("#fnn"),gb=svg.querySelector("#fnb");ge.innerHTML="";gn.innerHTML="";gb.innerHTML="";
-  function badge(cls,txt,ei,kind){var g=document.createElementNS(NS,"g");g.setAttribute("class","fb "+cls);g.dataset.ei=ei;g.dataset.k=kind;g.innerHTML='<circle r="10"/><text y="4" text-anchor="middle">'+txt+'</text>';gb.appendChild(g);return g}
+  function badge(cls,txt,ei,kind){var g=document.createElementNS(NS,"g");g.setAttribute("class","fb "+cls);g.dataset.ei=ei;g.dataset.k=kind;g.style.display="none";g.innerHTML='<circle r="11"/><text y="4" text-anchor="middle">'+txt+'</text>';gb.appendChild(g);return g}
   E.forEach(function(e,k){var l=document.createElementNS(NS,"path");l.setAttribute("class","ed");e.el=l;ge.appendChild(l);
     e.bc=e.sh.length?badge("c",e.sh.length,k,"c"):null;e.bi=badge("i","i",k,"i")});
   N.forEach(function(n,i){var g=document.createElementNS(NS,"g");g.setAttribute("class","fn");g.setAttribute("tabindex","0");g.dataset.n=i;
-    g.innerHTML='<title>'+esc(n.e.t)+' · '+n.e.y+'</title><circle r="'+n.rr.toFixed(1)+'" fill="'+n.c+'"/><text x="'+(n.rr+5)+'" y="4">'+esc(n.lbl)+'</text>';n.el=g;gn.appendChild(g)});
+    g.innerHTML='<title>'+esc(n.e.t)+' · '+n.e.y+'</title><rect x="'+(-n.w/2).toFixed(1)+'" y="'+(-n.h/2)+'" width="'+n.w.toFixed(1)+'" height="'+n.h+'" rx="'+(n.h/2)+'" fill="'+n.c+'"/><text y="4" text-anchor="middle">'+esc(n.lbl)+'</text>';n.el=g;gn.appendChild(g)});
   function bez(A,B,e){var ex=B.x-A.x,ey=B.y-A.y,el=Math.sqrt(ex*ex+ey*ey)+.01,ux=ex/el,uy=ey/el,px=-uy,py=ux,amp=Math.min(46,el*.14)*((e.a*5+e.b*3)%2?1:-1)*(.75+.25*((e.a+e.b)%3)/2);
     return {el:el,x0:A.x,y0:A.y,x1:A.x+ux*el/3+px*amp,y1:A.y+uy*el/3+py*amp,x2:A.x+ux*el*2/3-px*amp,y2:A.y+uy*el*2/3-py*amp,x3:B.x,y3:B.y}}
   function at(c,t){var u=1-t;return [u*u*u*c.x0+3*u*u*t*c.x1+3*u*t*t*c.x2+t*t*t*c.x3,u*u*u*c.y0+3*u*u*t*c.y1+3*u*t*t*c.y2+t*t*t*c.y3]}
-  var hov=null,foc=null,settle=false,raf=0,card=document.querySelector("#fncard"),hideT=0,bar=document.querySelector("#fnbar");
+  var hov=null,foc=null,raf=0,card=document.querySelector("#fncard"),bar=document.querySelector("#fnbar"),open=null;
   N.forEach(function(n){n.cx=n.x;n.cy=n.y;n.tx=n.x;n.ty=n.y;n.op=1;n.top=1;n.s=1;n.ts=1});
-  function lab(n,side){var t=n.el.querySelector("text"),rr=n.rr*n.ts/1;
-    if(side==="r"){t.setAttribute("x",n.rr+5);t.setAttribute("y",4);t.setAttribute("text-anchor","start")}
-    else if(side==="l"){t.setAttribute("x",-n.rr-5);t.setAttribute("y",4);t.setAttribute("text-anchor","end")}
-    else if(side==="t"){t.setAttribute("x",0);t.setAttribute("y",-n.rr-7);t.setAttribute("text-anchor","middle")}
-    else{t.setAttribute("x",0);t.setAttribute("y",n.rr+17);t.setAttribute("text-anchor","middle")}}
+  function place(){
+    if(!open||card.hidden)return;var g=open.g,box=svg.parentNode.getBoundingClientRect(),r=g.getBoundingClientRect();
+    var cw=card.offsetWidth,ch=card.offsetHeight,x=r.left-box.left+r.width/2-cw/2,y=r.top-box.top-ch-10;
+    if(y<0)y=r.bottom-box.top+10;x=Math.max(0,Math.min(box.width-cw,x));card.style.left=x+"px";card.style.top=y+"px"}
+  function closeCard(){open=null;card.hidden=true}
   function draw(){
     var fid=foc!==null?foc:hov;
     E.forEach(function(e){var A=N[e.a],B=N[e.b],c=bez(A,B,e),on=fid!==null&&(e.a===fid||e.b===fid),dim=fid!==null&&!on;
@@ -486,7 +485,8 @@ function filmNet(){
       e.bi.style.display=show?"":"none";e.bi.setAttribute("transform","translate("+pi[0].toFixed(1)+" "+pi[1].toFixed(1)+")")});
     var nb={};if(fid!==null){nb[fid]=1;E.forEach(function(e){if(e.a===fid)nb[e.b]=1;if(e.b===fid)nb[e.a]=1})}
     N.forEach(function(n,i){n.el.setAttribute("transform","translate("+n.x.toFixed(1)+" "+n.y.toFixed(1)+") scale("+n.s.toFixed(3)+")");
-      n.el.style.opacity=foc!==null?n.op:(fid!==null&&!nb[i]?.15:1)})}
+      n.el.style.opacity=foc!==null?n.op:(fid!==null&&!nb[i]?.15:1)});
+    place()}
   function loop(){
     var busy=false;
     N.forEach(function(n){n.vx=(n.vx+(n.tx-n.x)*.05)*.8;n.vy=(n.vy+(n.ty-n.y)*.05)*.8;n.x+=n.vx;n.y+=n.vy;n.op+=(n.top-n.op)*.1;n.s+=(n.ts-n.s)*.1;
@@ -498,35 +498,32 @@ function filmNet(){
     var n=N[foc],k=E.filter(function(e){return e.a===foc||e.b===foc}).length;
     bar.innerHTML='<b>'+esc(n.e.t)+'</b><span class="tag">'+n.e.y+' · '+k+' collegamenti</span><button class="lnk" data-e="'+n.e.i+'">Apri scheda</button><button class="lnk" id="fnall">Mostra tutti</button>'}
   function focus(i){
-    foc=i;card.hidden=true;
-    if(i===null){N.forEach(function(n){n.tx=n.cx;n.ty=n.cy;n.top=1;n.ts=1;gn.appendChild(n.el);n.el.classList.remove("bg");lab(n,"r")})}
+    foc=i;closeCard();
+    if(i===null){N.forEach(function(n){n.tx=n.cx;n.ty=n.cy;n.top=1;n.ts=1;gn.appendChild(n.el)})}
     else{
-      N.forEach(function(n){if(!settle)n.cx=n.cx});settle=false;
       var F=N[i],nbs=[];E.forEach(function(e){if(e.a===i)nbs.push(e.b);else if(e.b===i)nbs.push(e.a)});
       nbs.sort(function(a,b){return N[a].cy-N[b].cy});
-      F.tx=W/2;F.ty=H/2;F.top=1;F.ts=1.35;
+      F.tx=W/2;F.ty=H/2;F.top=1;F.ts=1.3;
       var isN={};nbs.forEach(function(j,k){var a=-Math.PI/2+k*2*Math.PI/nbs.length,n=N[j];isN[j]=1;
-        n.tx=W/2+Math.cos(a)*470;n.ty=H/2+Math.sin(a)*300;n.top=1;n.ts=1;n.el.classList.remove("bg");
-        var c=Math.cos(a);lab(n,c>.25?"r":(c<-.25?"l":(Math.sin(a)<0?"t":"b")))});
-      lab(F,"b");F.el.classList.remove("bg");
+        n.tx=W/2+Math.cos(a)*(W/2-n.w/2-40);n.ty=H/2+Math.sin(a)*(H/2-60);n.top=1;n.ts=1});
       N.forEach(function(n,j){if(j===i||isN[j])return;
-        n.tx=Math.max(40,Math.min(W-160,W/2+(n.cx-W/2)*1.18));n.ty=Math.max(30,Math.min(H-24,H/2+(n.cy-H/2)*1.18));n.top=.14;n.ts=.8;n.el.classList.add("bg")});
+        n.tx=Math.max(n.w/2+10,Math.min(W-n.w/2-10,W/2+(n.cx-W/2)*1.18));n.ty=Math.max(20,Math.min(H-20,H/2+(n.cy-H/2)*1.18));n.top=.12;n.ts=.75});
       N.forEach(function(n,j){if(!isN[j]&&j!==i)gn.insertBefore(n.el,gn.firstChild)});
       N.forEach(function(n,j){if(isN[j])gn.appendChild(n.el)});gn.appendChild(F.el)}
     head();kick()}
-  function showCard(e,g,kind){
-    var box=svg.parentNode.getBoundingClientRect(),r=g.getBoundingClientRect(),a=N[e.a].e,b=N[e.b].e;
-    var hd='<b>'+esc(a.t)+' ↔ '+esc(b.t)+'</b><span class="tag mono">'+a.y+' · '+b.y+'</span>';
-    card.innerHTML=hd+(kind==="c"?'<p><strong>Personaggi in entrambi i film ('+e.sh.length+')</strong><br>'+e.sh.map(esc).join(", ")+'</p>':'<p>'+esc(e.t)+'</p>');
-    card.hidden=false;var cw=card.offsetWidth,ch=card.offsetHeight,x=r.left-box.left+r.width/2-cw/2,y=r.top-box.top-ch-10;
-    if(y<0)y=r.bottom-box.top+10;x=Math.max(0,Math.min(box.width-cw,x));card.style.left=x+"px";card.style.top=y+"px"}
-  function hideSoon(){clearTimeout(hideT);hideT=setTimeout(function(){hov=null;card.hidden=true;draw()},260)}
-  svg.addEventListener("mouseover",function(ev){
-    var b=ev.target.closest(".fb");if(b){clearTimeout(hideT);showCard(E[+b.dataset.ei],b,b.dataset.k);return}
-    var g=ev.target.closest(".fn");if(g&&foc===null){clearTimeout(hideT);hov=+g.dataset.n;card.hidden=true;draw()}});
-  svg.addEventListener("mouseout",function(ev){if(ev.target.closest(".fb")){card.hidden=true;return}if(ev.target.closest(".fn")&&foc===null)hideSoon()});
-  svg.addEventListener("click",function(ev){var g=ev.target.closest(".fn");if(!g)return;var i=+g.dataset.n;hov=null;focus(foc===i?null:i)});
+  function openCard(e,g,kind){
+    if(open&&open.g===g){closeCard();return}
+    var a=N[e.a].e,b=N[e.b].e;
+    card.innerHTML='<button class="upx" data-fx="1" aria-label="Chiudi">×</button><b>'+esc(a.t)+' ↔ '+esc(b.t)+'</b>'+
+      (kind==="c"?'<div class="pt">Personaggi presenti in entrambi i film ('+e.sh.length+')</div><div>'+e.sh.map(esc).join(", ")+'</div>':'<div class="pt">Perché sono collegati</div><div>'+esc(e.t)+'</div>');
+    card.hidden=false;open={g:g};place()}
+  svg.addEventListener("mouseover",function(ev){var g=ev.target.closest(".fn");if(g&&foc===null){hov=+g.dataset.n;draw()}});
+  svg.addEventListener("mouseout",function(ev){if(ev.target.closest(".fn")&&foc===null){hov=null;draw()}});
+  svg.addEventListener("click",function(ev){
+    var b=ev.target.closest(".fb");if(b){openCard(E[+b.dataset.ei],b,b.dataset.k);return}
+    var g=ev.target.closest(".fn");closeCard();if(!g)return;var i=+g.dataset.n;hov=null;focus(foc===i?null:i)});
   svg.addEventListener("keydown",function(ev){if(ev.key==="Enter"){var g=ev.target.closest(".fn");if(g){var i=+g.dataset.n;focus(foc===i?null:i)}}});
+  card.addEventListener("click",function(ev){if(ev.target.closest("[data-fx]"))closeCard()});
   bar.addEventListener("click",function(ev){if(ev.target.id==="fnall")focus(null)});
   head();draw();
 }
