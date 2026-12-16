@@ -94,6 +94,7 @@ main{max-width:1100px;margin:0 auto;padding:8px 24px 60px}
 .col .ev:first-of-type{margin-top:30px}
 .ev:hover{filter:brightness(1.08)}
 .ev small{display:block;color:#10131C;opacity:.78;font-size:12px}
+.dot2{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .ev strong{color:#10131C}
 .ev strong{font-family:"Bricolage Grotesque";font-size:15px;display:block;margin:2px 0}
 .bd{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
@@ -289,12 +290,18 @@ function rTimeline(){
   var t=$(".tl");if(t){t.addEventListener("scroll",fitSoon,{passive:true})}
   fitSoon();setTimeout(fitSoon,300);
 }
+var SSUM=["Prima che esistessero gli Avengers, ogni eroe vive la propria origine. Steve Rogers diventa Captain America nella Seconda guerra mondiale e finisce nel ghiaccio; Carol Danvers ottiene i suoi poteri nel 1995 e fa nascere in Nick Fury l'idea di un gruppo di eroi; Tony Stark costruisce la prima armatura di Iron Man e Thor viene esiliato sulla Terra. Sono i tasselli che portano alla nascita della squadra.","È la grande saga centrale. Gli eroi si uniscono a New York contro Loki, poi affrontano la caduta dello S.H.I.E.L.D., la minaccia di Ultron e la frattura della Civil War, mentre il cosmo si apre con i Guardiani della Galassia, Doctor Strange, Ragnarok e Wakanda. Tutto converge su Thanos: in Infinity War metà dell'universo svanisce, e in Endgame gli eroi riescono a rimediare a un costo altissimo.","Dopo Thanos l'universo si rompe in più realtà. Varianti e linee temporali si intrecciano, il multiverso si apre e nuovi eroi raccolgono l'eredità dei vecchi, mentre arriva una minaccia più grande: Doomsday. È una saga in corso, fatta di squadre improvvisate e di scelte che cambiano più mondi insieme."];
+function openSaga(i){
+  var s=SAGHE[i],es=EV.filter(function(e){return e.s===i});
+  $("#dc").innerHTML='<span class="tag mono"><i class="dot2" style="background:'+s.c+'"></i>'+es[0].y+' – '+es[es.length-1].y+' · '+es.length+' eventi</span><h2>'+s.n+'</h2><p>'+SSUM[i]+'</p><div class="list">'+es.map(rowBtn).join("")+'</div>';
+  $("#dc").scrollTop=0;$("#drawer").classList.add("on");document.body.classList.add("dopen");
+}
 function rSaghe(){
   $("#v-saghe").innerHTML='<div class="grid">'+SAGHE.map(function(s,i){
     var es=EV.filter(function(e){return e.s===i});
     var a=es[0].y,b=es[es.length-1].y;
     var hs=[];es.forEach(function(e){e.h.forEach(function(h){if(hs.indexOf(h)<0)hs.push(h)})});
-    return '<div class="card" style="border-top:3px solid '+s.c+'"><span class="tag mono">'+a+' – '+b+' · '+es.length+' eventi</span><h3>'+s.n+'</h3><p>'+s.d+'</p><p class="tag">'+(hs.slice(0,6).join(", ")||"Nuovi protagonisti")+'</p><div class="list">'+es.map(rowBtn).join("")+'</div></div>';
+    return '<div class="card" style="border-top:3px solid '+s.c+'"><span class="tag mono">'+a+' – '+b+' · '+es.length+' eventi</span><h3>'+s.n+'</h3><p>'+s.d+'</p><p class="tag">'+(hs.slice(0,6).join(", ")||"Nuovi protagonisti")+'</p><p><button class="lnk" data-sg="'+i+'" style="background:'+s.c+';color:#10131C">Riassunto</button></p><div class="list">'+es.map(rowBtn).join("")+'</div></div>';
   }).join("")+'</div>';
 }
 function heroCard(h){
@@ -473,6 +480,7 @@ var ICP="<svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria
 function stopPlay(){if(timer){clearInterval(timer);timer=null}}
 document.addEventListener("click",function(ev){
   var t=ev.target;
+  if(t.closest("[data-sg]")){openSaga(+t.closest("[data-sg]").dataset.sg);return}
   var b=t.closest("[data-e]");if(b){openEv(+b.dataset.e);return}
   if(t.closest("[data-v]")){stopPlay();show(t.closest("[data-v]").dataset.v);return}
   if(t.closest("[data-sf]")){var v=+t.closest("[data-sf]").dataset.sf;S.sagaF=v<0?null:v;rTimeline();return}
