@@ -464,7 +464,7 @@ function rSaghe(){
     var a=es[0].y,b=es[es.length-1].y;
     var hs=[];es.forEach(function(e){e.h.forEach(function(h){if(hs.indexOf(h)<0)hs.push(h)})});
     return '<div class="card" style="border-top:3px solid '+s.c+'"><span class="tag mono">'+a+' – '+b+' · '+es.length+' film</span><h3>'+s.n+'</h3><p>'+s.d+'</p><p class="tag">'+(hs.slice(0,6).join(", ")||"Nuovi protagonisti")+'</p><p><button class="lnk" data-sg="'+i+'" style="background:'+s.c+';color:#10131C">Riassunto</button></p><div class="list">'+es.map(rowBtn).join("")+'</div></div>';
-  }).join("")+'</div>'+'<div class="net fnet"><h3>Rete dei film</h3><p class="tag">Ogni filo collega due film della trama. Clicca un film per metterlo al centro: sui suoi fili compaiono un pallino con il numero dei personaggi coinvolti nei due film e un pallino (i) con il motivo del collegamento. Clicca un pallino per aprire la scheda.</p><div id="fnbar" class="netbar"></div><svg id="fnsvg" viewBox="0 0 1300 860" role="img" aria-label="Rete di connessioni tra i film"><g id="fne"></g><g id="fnn"></g><g id="fnb"></g></svg><div id="fncard" class="upop fpop" hidden></div></div>';
+  }).join("")+'</div>'+'<div class="net fnet"><h3>Rete dei film</h3><p class="tag">Ogni filo collega due film della trama. Clicca un film per metterlo al centro: sui suoi fili compaiono un pallino con il numero dei personaggi presenti in entrambi i film e un pallino (i) con il motivo del collegamento. Clicca un pallino per aprire la scheda.</p><div id="fnbar" class="netbar"></div><svg id="fnsvg" viewBox="0 0 1300 860" role="img" aria-label="Rete di connessioni tra i film"><g id="fne"></g><g id="fnn"></g><g id="fnb"></g></svg><div id="fncard" class="upop fpop" hidden></div></div>';
   filmNet();
 }
 var SHORT={"Guardiani della Galassia Vol. 2":"Guardiani Vol. 2","Guardiani della Galassia Vol. 3":"Guardiani Vol. 3","Ant-Man and the Wasp: Quantumania":"Quantumania","Captain America: Brave New World":"Brave New World","Doctor Strange nel multiverso della follia":"Multiverse of Madness","Shang-Chi e la leggenda dei Dieci Anelli":"Shang-Chi","The Falcon and the Winter Soldier":"Falcon e Winter Soldier","Black Panther: Wakanda Forever":"Wakanda Forever","I Guardiani della Galassia":"I Guardiani"};
@@ -499,7 +499,7 @@ function filmNet(){
   var ge=svg.querySelector("#fne"),gn=svg.querySelector("#fnn"),gb=svg.querySelector("#fnb");ge.innerHTML="";gn.innerHTML="";gb.innerHTML="";
   function badge(cls,txt,ei,kind){var g=document.createElementNS(NS,"g");g.setAttribute("class","fb "+cls);g.dataset.ei=ei;g.dataset.k=kind;g.style.display="none";g.innerHTML='<circle r="11"/><text y="4" text-anchor="middle">'+txt+'</text>';gb.appendChild(g);return g}
   E.forEach(function(e,k){var l=document.createElementNS(NS,"path");l.setAttribute("class","ed");e.el=l;ge.appendChild(l);
-    e.bc=e.un?badge("c",e.un,k,"c"):null;e.bi=badge("i","i",k,"i")});
+    e.bc=e.sh.length?badge("c",e.sh.length,k,"c"):null;e.bi=badge("i","i",k,"i")});
   N.forEach(function(n,i){var g=document.createElementNS(NS,"g");g.setAttribute("class","fn");g.setAttribute("tabindex","0");g.dataset.n=i;
     g.innerHTML='<title>'+esc(ft(n.e))+' · '+n.e.y+'</title><rect x="'+(-n.w/2).toFixed(1)+'" y="'+(-n.h/2)+'" width="'+n.w.toFixed(1)+'" height="'+n.h+'" rx="'+(n.h/2)+'" fill="'+n.c+'"/><text text-anchor="middle">'+n.ln.map(function(t,q){return '<tspan x="0" y="'+(n.ln.length>1?(q?12:-2):4)+'">'+esc(t)+'</tspan>'}).join("")+'</text>';n.el=g;gn.appendChild(g)});
   function bez(A,B,e){var ex=B.x-A.x,ey=B.y-A.y,el=Math.sqrt(ex*ex+ey*ey)+.01,ux=ex/el,uy=ey/el,px=-uy,py=ux,amp=Math.min(46,el*.14)*((e.a*5+e.b*3)%2?1:-1)*(.75+.25*((e.a+e.b)%3)/2);
@@ -553,7 +553,7 @@ function filmNet(){
     if(open&&open.g===g){closeCard();return}
     var a=N[e.a].e,b=N[e.b].e;
     card.innerHTML='<button class="upx" data-fx="1" aria-label="Chiudi">×</button><b>'+esc(ft(a))+' ↔ '+esc(ft(b))+'</b>'+
-      (kind==="c"?'<div class="pt">Personaggi coinvolti ('+e.un+')</div>'+(e.sh.length?'<div><strong>In entrambi:</strong> '+e.sh.map(esc).join(", ")+'</div>':'')+(e.oa.length?'<div><strong>Solo in '+esc(ft(a))+':</strong> '+e.oa.map(esc).join(", ")+'</div>':'')+(e.ob.length?'<div><strong>Solo in '+esc(ft(b))+':</strong> '+e.ob.map(esc).join(", ")+'</div>':''):'<div class="pt">Perché sono collegati</div><div>'+esc(e.t)+'</div>');
+      (kind==="c"?'<div class="pt">Personaggi presenti in entrambi i film ('+e.sh.length+')</div><div>'+e.sh.map(esc).join(", ")+'</div>':'<div class="pt">Perché sono collegati</div><div>'+esc(e.t)+'</div>');
     card.hidden=false;open={g:g};place()}
   svg.addEventListener("mouseover",function(ev){var g=ev.target.closest(".fn");if(g&&foc===null){hov=+g.dataset.n;draw()}});
   svg.addEventListener("mouseout",function(ev){if(ev.target.closest(".fn")&&foc===null){hov=null;draw()}});
