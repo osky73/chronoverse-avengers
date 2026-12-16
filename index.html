@@ -33,16 +33,15 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 @media(min-width:761px){.lnk[data-sg]{font-size:15px;padding:8px 18px;font-weight:600}}
 @media(min-width:761px){.net{display:block}}
 .net h3{margin:0 0 6px;font-family:"Bricolage Grotesque"}
-#netsvg{width:100%;height:auto;max-height:78vh;display:block}
-#netsvg .ed{fill:none;stroke:#9AA3B5;transition:stroke-opacity .15s}
+#netsvg{width:100%;height:auto;max-height:80vh;display:block}
+#netsvg .ed{stroke:#9AA3B5;stroke-linecap:round}
+#netsvg .ed.on{stroke:#D94B45}
 #netsvg .nd{cursor:pointer}
-#netsvg .nd text{fill:#E7EAF0;font:500 13px 'DM Sans',sans-serif}
-#netsvg .nd circle{stroke:#10131C;stroke-width:2;transition:transform .15s}
-#netsvg.hl .ed{stroke-opacity:.04}
-#netsvg.hl .ed.on{stroke:#D94B45;stroke-opacity:.9}
-#netsvg.hl .nd{opacity:.25}
-#netsvg.hl .nd.on{opacity:1}
+#netsvg .nd text{fill:#E7EAF0;font:500 14px 'DM Sans',sans-serif;paint-order:stroke;stroke:#10131C;stroke-width:4px;stroke-linejoin:round}
+#netsvg .nd circle{stroke:#10131C;stroke-width:2.5}
 #netsvg .nd:focus{outline:none}
+.netbar{display:flex;align-items:center;gap:12px;min-height:40px;margin:8px 0}
+.netbar b{font-family:"Bricolage Grotesque";font-size:18px}
 .sel button{text-align:left;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
 .sel button:hover{border-color:var(--go);box-shadow:0 0 24px rgba(213,166,74,.15)}
 .sel b{display:block;font-family:'Bricolage Grotesque';font-size:17px}
@@ -334,30 +333,73 @@ function openHero(h){
 function rPers(){
   var hint='<p class="tag" style="margin:0 0 12px">Scegli un eroe per ricostruire la storia dal suo punto di vista.</p>';
   var chips='<div class="bar">'+HEROES.map(function(x){return '<button class="chip" data-h="'+x+'">'+x+'</button>'}).join("")+'</div>';
-  $("#v-personaggi").innerHTML=hint+chips+'<div class="net"><h3>Rete di connessioni</h3><p class="tag">Due eroi sono collegati se compaiono negli stessi eventi: più eventi in comune, linea più spessa. Passa il mouse su un nome per evidenziarlo, clicca per aprire la scheda.</p>'+netSvg()+'</div>';
-  var nv=document.querySelector("#netsvg");
-  if(nv){
-    nv.addEventListener("mouseover",function(ev){var g=ev.target.closest("[data-gh]");if(!g)return;var n=g.dataset.gh;nv.classList.add("hl");
-      nv.querySelectorAll("[data-gh]").forEach(function(x){x.classList.toggle("on",x===g||(NET.nb[n]||{})[x.dataset.gh]>0)});
-      nv.querySelectorAll(".ed").forEach(function(x){x.classList.toggle("on",x.dataset.a===n||x.dataset.b===n)})});
-    nv.addEventListener("mouseout",function(ev){if(ev.relatedTarget&&nv.contains(ev.relatedTarget)&&ev.relatedTarget.closest("[data-gh]"))return;nv.classList.remove("hl");nv.querySelectorAll(".on").forEach(function(x){x.classList.remove("on")})});
-  }
+  $("#v-personaggi").innerHTML=hint+chips+'<div class="net"><h3>Rete di connessioni</h3><p class="tag">Due eroi sono collegati se compaiono negli stessi eventi: più eventi in comune, linea più spessa.</p>'+netSvg()+'</div>';
+  netInit();
 }
-var NET={nb:{}};
-function netSvg(){
+var NET={nb:{},N:[],E:[],foc:null,raf:0};
+function netSvg(){return '<div id="netbar" class="netbar"></div><svg id="netsvg" viewBox="0 0 1000 760" role="img" aria-label="Rete di connessioni tra i personaggi"><g id="nete"></g><g id="netn"></g></svg>'}
+function netInit(){
+  var svg=document.querySelector("#netsvg");if(!svg)return;
+  var W=1000,H=760,cx=W/2,cy=H/2,NS="http://www.w3.org/2000/svg";
   var nb={};HEROES.forEach(function(h){nb[h]={}});
-  EV.forEach(function(e){for(var i=0;i<e.h.length;i++)for(var j=i+1;j<e.h.length;j++){var a=e.h[i],b=e.h[j];if(!nb[a]||!nb[b])continue;nb[a][b]=(nb[a][b]||0)+1;nb[b][a]=(nb[b][a]||0)+1}});
+  EV.forEach(function(e){for(var a=0;a<e.h.length;a++)for(var b=a+1;b<e.h.length;b++){var p=e.h[a],q=e.h[b];if(!nb[p]||!nb[q])continue;nb[p][q]=(nb[p][q]||0)+1;nb[q][p]=(nb[q][p]||0)+1}});
   NET.nb=nb;
-  var first={};HEROES.forEach(function(h){var f=EV.filter(function(e){return e.h.indexOf(h)>=0})[0];first[h]=f?f:{y:9999,s:2}});
-  var hs=HEROES.slice().sort(function(a,b){return first[a].y-first[b].y});
-  var W=1000,H=760,cx=W/2,cy=H/2,R=270,pos={};
-  hs.forEach(function(h,i){var a=-Math.PI/2+i*2*Math.PI/hs.length;pos[h]={x:cx+R*Math.cos(a),y:cy+R*Math.sin(a),a:a}});
-  var ed="",done={};
-  hs.forEach(function(a){Object.keys(nb[a]).forEach(function(b){var k=a<b?a+"|"+b:b+"|"+a;if(done[k])return;done[k]=1;var w=nb[a][b],p=pos[a],q=pos[b];
-    ed+='<path class="ed" data-a="'+esc(a)+'" data-b="'+esc(b)+'" d="M'+p.x.toFixed(1)+' '+p.y.toFixed(1)+' Q'+cx+' '+cy+' '+q.x.toFixed(1)+' '+q.y.toFixed(1)+'" stroke-width="'+(0.8+w*0.9).toFixed(1)+'" stroke-opacity="'+Math.min(.7,.12+w*.1).toFixed(2)+'"/>'})});
-  var nd=hs.map(function(h){var p=pos[h],c=SAGHE[first[h].s].c,deg=Object.keys(nb[h]).length,cos=Math.cos(p.a),anc=Math.abs(cos)<.2?"middle":(cos>0?"start":"end"),lx=p.x+Math.cos(p.a)*18,ly=p.y+Math.sin(p.a)*18+4;
-    return '<g class="nd" data-gh="'+esc(h)+'" tabindex="0"><circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="'+(6+Math.min(8,deg*.5)).toFixed(1)+'" fill="'+c+'"/><text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" text-anchor="'+anc+'">'+esc(h)+'</text></g>'}).join("");
-  return '<svg id="netsvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Rete di connessioni tra i personaggi">'+ed+nd+'</svg>';
+  var N=HEROES.map(function(h,i){var f=EV.filter(function(e){return e.h.indexOf(h)>=0})[0],a=i*2.399963,r=60+14*Math.sqrt(i+1)*3;
+    return {h:h,x:cx+r*Math.cos(a),y:cy+r*Math.sin(a),vx:0,vy:0,deg:Object.keys(nb[h]).length,c:SAGHE[f?f.s:2].c}});
+  var idx={};N.forEach(function(n,i){idx[n.h]=i});
+  var E=[];N.forEach(function(n){Object.keys(nb[n.h]).forEach(function(o){if(n.h<o)E.push({a:idx[n.h],b:idx[o],w:nb[n.h][o]})})});
+  for(var it=0;it<500;it++){
+    var k=1-it/500;
+    for(var i=0;i<N.length;i++)for(var j=i+1;j<N.length;j++){var dx=N[i].x-N[j].x,dy=N[i].y-N[j].y,d2=dx*dx+dy*dy+.01,d=Math.sqrt(d2),f=14000/d2*k+1;
+      var fx=dx/d*f,fy=dy/d*f;N[i].vx+=fx;N[i].vy+=fy;N[j].vx-=fx;N[j].vy-=fy}
+    E.forEach(function(e){var A=N[e.a],B=N[e.b],dx=B.x-A.x,dy=B.y-A.y,d=Math.sqrt(dx*dx+dy*dy)+.01,L=Math.max(60,170-e.w*18),f=(d-L)*.03*Math.min(2,.6+e.w*.3);
+      A.vx+=dx/d*f;A.vy+=dy/d*f;B.vx-=dx/d*f;B.vy-=dy/d*f});
+    N.forEach(function(n){n.vx+=(cx-n.x)*.012;n.vy+=(cy-n.y)*.012*1.3;n.x+=n.vx*.5;n.y+=n.vy*.5;n.vx*=.55;n.vy*=.55});
+  }
+  var x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;N.forEach(function(n){x0=Math.min(x0,n.x);x1=Math.max(x1,n.x);y0=Math.min(y0,n.y);y1=Math.max(y1,n.y)});
+  var sx=(W-300)/(x1-x0||1),sy=(H-120)/(y1-y0||1);
+  N.forEach(function(n){n.x=150+(n.x-x0)*sx;n.y=60+(n.y-y0)*sy;n.cx=n.x;n.cy=n.y;n.tx=n.x;n.ty=n.y;n.op=1;n.top=1;n.s=1});
+  var ge=svg.querySelector("#nete"),gn=svg.querySelector("#netn");
+  E.forEach(function(e){var l=document.createElementNS(NS,"line");l.setAttribute("class","ed");e.el=l;ge.appendChild(l)});
+  N.forEach(function(n){var g=document.createElementNS(NS,"g");g.setAttribute("class","nd");g.setAttribute("tabindex","0");g.dataset.nh=n.h;
+    g.innerHTML='<circle r="'+(7+Math.min(9,n.deg*.55)).toFixed(1)+'" fill="'+n.c+'"/><text x="'+(11+Math.min(9,n.deg*.55)).toFixed(1)+'" y="4">'+esc(n.h)+'</text>';n.el=g;gn.appendChild(g)});
+  NET.N=N;NET.E=E;NET.foc=null;
+  function draw(){
+    E.forEach(function(e){var A=N[e.a],B=N[e.b],on=NET.foc!==null&&(e.a===NET.foc||e.b===NET.foc);
+      e.el.setAttribute("x1",A.x);e.el.setAttribute("y1",A.y);e.el.setAttribute("x2",B.x);e.el.setAttribute("y2",B.y);
+      var o=NET.foc===null?Math.min(.55,.1+e.w*.09):(on?.85:.03);e.el.style.strokeOpacity=Math.min(A.op,B.op,1)*o*(on||NET.foc===null?1:1);
+      e.el.setAttribute("stroke-width",on?(1.5+e.w*1.1):(.7+e.w*.7));e.el.classList.toggle("on",on)});
+    N.forEach(function(n){n.el.setAttribute("transform","translate("+n.x.toFixed(1)+" "+n.y.toFixed(1)+") scale("+n.s.toFixed(3)+")");n.el.style.opacity=n.op})}
+  NET.draw=draw;
+  function animate(){
+    cancelAnimationFrame(NET.raf);
+    var from=N.map(function(n){return {x:n.x,y:n.y,op:n.op,s:n.s}}),t0=null,D=700;
+    function step(t){if(t0===null)t0=t;var p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);
+      N.forEach(function(n,i){n.x=from[i].x+(n.tx-from[i].x)*e;n.y=from[i].y+(n.ty-from[i].y)*e;n.op=from[i].op+(n.top-from[i].op)*e;n.s=from[i].s+(n.ts-from[i].s)*e});
+      draw();if(p<1)NET.raf=requestAnimationFrame(step)}
+    NET.raf=requestAnimationFrame(step)}
+  function bar(){
+    var b=document.querySelector("#netbar");if(!b)return;
+    if(NET.foc===null){b.innerHTML='<span class="tag">Clicca un nome per portare in primo piano i suoi collegamenti.</span>';return}
+    var n=N[NET.foc];b.innerHTML='<b>'+esc(n.h)+'</b><span class="tag">'+n.deg+' connessi</span><button class="lnk" data-gh="'+esc(n.h)+'">Apri scheda</button><button class="lnk" id="netall">Mostra tutti</button>'}
+  function focus(i){
+    NET.foc=i;
+    if(i===null){N.forEach(function(n){n.tx=n.cx;n.ty=n.cy;n.top=1;n.ts=1;gn.appendChild(n.el)})}
+    else{
+      var F=N[i],nbs=N.map(function(n,j){return {j:j,w:nb[F.h][n.h]||0}}).filter(function(o){return o.w>0&&o.j!==i}).sort(function(a,b){return b.w-a.w}),mx=nbs.length?nbs[0].w:1;
+      F.tx=cx;F.ty=cy;F.top=1;F.ts=1.35;
+      var isN={};nbs.forEach(function(o,k){var a=-Math.PI/2+k*2*Math.PI/nbs.length,r=150+(mx-o.w)*26+(k%2)*45;isN[o.j]=1;var n=N[o.j];
+        n.tx=cx+Math.cos(a)*r*1.45;n.ty=cy+Math.sin(a)*r*.95;n.top=1;n.ts=1.12});
+      N.forEach(function(n,j){if(j===i||isN[j]){return}
+        n.tx=Math.max(60,Math.min(W-140,cx+(n.cx-cx)*1.22));n.ty=Math.max(40,Math.min(H-30,cy+(n.cy-cy)*1.22));n.top=.14;n.ts=.8});
+      N.forEach(function(n,j){if(!isN[j]&&j!==i)gn.insertBefore(n.el,gn.firstChild)});
+      N.forEach(function(n,j){if(isN[j])gn.appendChild(n.el)});gn.appendChild(F.el)}
+    bar();animate()}
+  N.forEach(function(n){n.ts=1});
+  svg.addEventListener("click",function(ev){var g=ev.target.closest("[data-nh]");if(!g)return;var i=idx[g.dataset.nh];focus(NET.foc===i?null:i)});
+  svg.addEventListener("keydown",function(ev){if(ev.key==="Enter"){var g=ev.target.closest("[data-nh]");if(g)focus(idx[g.dataset.nh])}});
+  document.querySelector("#netbar").addEventListener("click",function(ev){if(ev.target.id==="netall")focus(null)});
+  bar();draw();
 }
 
 var LM=null,LG=null,FIT=false;
