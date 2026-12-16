@@ -114,9 +114,15 @@ main{max-width:1100px;margin:0 auto;padding:8px 24px 60px}
 .row{display:flex;gap:12px;align-items:baseline;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;text-align:left;width:100%}
 .row:hover{border-color:var(--go)}
 .row .mono{color:var(--mu);font-size:13px;min-width:48px}
-.mapbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-.mapbar input[type=range]{flex:1;min-width:160px;accent-color:var(--ac)}
-.yl{font-family:"JetBrains Mono";font-size:22px;min-width:64px}
+.mapbar{margin-bottom:10px}
+.sw{position:relative;padding-top:38px}
+.ybub{position:absolute;top:0;left:calc(11px + (100% - 22px)*var(--p,0));transform:translateX(-50%);background:var(--ac);color:#fff;font:500 14px 'JetBrains Mono',monospace;padding:4px 10px;border-radius:10px;line-height:1.2;pointer-events:none}
+.ybub::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--ac)}
+#sl{-webkit-appearance:none;appearance:none;display:block;width:100%;height:26px;margin:0;background:transparent;cursor:pointer}
+#sl::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#3a4560}
+#sl::-moz-range-track{height:4px;border-radius:2px;background:#3a4560}
+#sl::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;border:3px solid var(--ac);background:transparent;margin-top:-9px;box-sizing:border-box}
+#sl::-moz-range-thumb{width:22px;height:22px;border-radius:50%;border:3px solid var(--ac);background:transparent;box-sizing:border-box}
 .stage{position:relative;height:520px;border-radius:12px;overflow:hidden;border:1px solid var(--bd);background:#0b0e15}
 #lmap,#uni{position:absolute;inset:0;transition:transform .7s ease,opacity .7s ease}
 #uni{width:100%;height:100%;overflow:visible;opacity:0;transform:scale(1.8);pointer-events:none;background:radial-gradient(circle at 50% 50%,#161d2d,#0b0e15 70%)}
@@ -186,10 +192,7 @@ footer{max-width:1100px;margin:0 auto;padding:20px 24px 40px;color:var(--mu);fon
   <div id="v-saghe" class="view hidden"></div>
   <div id="v-personaggi" class="view hidden"></div>
   <div id="v-mappa" class="view hidden">
-    <div class="mapbar">
-      <span class="yl" id="yl"></span>
-      <input type="range" id="sl" min="0" value="0" aria-label="Anno">
-    </div>
+    <div class="mapbar"><div class="sw" id="sw"><span class="ybub" id="yl"></span><input type="range" id="sl" min="0" value="0" aria-label="Anno"></div></div>
     <div class="bar" id="heroBar"></div>
     <div class="stage" id="stage"><div id="lmap"></div><div id="upop" class="upop" hidden></div><svg id="uni" viewBox="0 0 680 520" role="img" aria-label="Schema dell'universo"></svg></div>
     <div class="leg"><span id="mapinfo"></span><span>Rimpicciolisci la mappa per passare all'universo, ingrandisci per tornare.</span></div>
@@ -330,7 +333,7 @@ function visible(){
 function rMap(keep){
   var y=YEARS[S.yi];
   if(!keep){if(LM)LM.closePopup();S.sel=null;S.usel=null;var up=$("#upop");if(up)up.hidden=true}
-  $("#yl").textContent=y;$("#sl").value=S.yi;
+  $("#yl").textContent=y;$("#sl").value=S.yi;$("#sw").style.setProperty("--p",S.yi/Math.max(1,YEARS.length-1));
   $("#heroBar").innerHTML=S.hero?'<span class="chip" aria-pressed="true">'+S.hero+'<button id="noh" class="xb" aria-label="Rimuovi il percorso di '+S.hero+'" title="Rimuovi percorso">×</button></span>':"";
   var es=visible();
   $("#mapinfo").textContent=es.length+" eventi · "+ (S.hero?"percorso fino al "+y:"anno "+y);
