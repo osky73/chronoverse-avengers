@@ -29,6 +29,19 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 .hero h1{font-size:clamp(30px,5vw,52px);max-width:780px;text-shadow:0 0 40px rgba(217,75,69,.35)}
 .sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;max-width:1100px;margin:0 auto 20px;padding:0 24px}
 .sel[hidden]{display:none}
+.net{display:none;margin:28px 0 0}
+@media(min-width:761px){.net{display:block}}
+.net h3{margin:0 0 6px;font-family:"Bricolage Grotesque"}
+#netsvg{width:100%;height:auto;max-height:78vh;display:block}
+#netsvg .ed{fill:none;stroke:#9AA3B5;transition:stroke-opacity .15s}
+#netsvg .nd{cursor:pointer}
+#netsvg .nd text{fill:#E7EAF0;font:500 13px 'DM Sans',sans-serif}
+#netsvg .nd circle{stroke:#10131C;stroke-width:2;transition:transform .15s}
+#netsvg.hl .ed{stroke-opacity:.04}
+#netsvg.hl .ed.on{stroke:#D94B45;stroke-opacity:.9}
+#netsvg.hl .nd{opacity:.25}
+#netsvg.hl .nd.on{opacity:1}
+#netsvg .nd:focus{outline:none}
 .sel button{text-align:left;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
 .sel button:hover{border-color:var(--go);box-shadow:0 0 24px rgba(213,166,74,.15)}
 .sel b{display:block;font-family:'Bricolage Grotesque';font-size:17px}
@@ -320,7 +333,30 @@ function openHero(h){
 function rPers(){
   var hint='<p class="tag" style="margin:0 0 12px">Scegli un eroe per ricostruire la storia dal suo punto di vista.</p>';
   var chips='<div class="bar">'+HEROES.map(function(x){return '<button class="chip" data-h="'+x+'">'+x+'</button>'}).join("")+'</div>';
-  $("#v-personaggi").innerHTML=hint+chips;
+  $("#v-personaggi").innerHTML=hint+chips+'<div class="net"><h3>Rete di connessioni</h3><p class="tag">Due eroi sono collegati se compaiono negli stessi eventi: più eventi in comune, linea più spessa. Passa il mouse su un nome per evidenziarlo, clicca per aprire la scheda.</p>'+netSvg()+'</div>';
+  var nv=document.querySelector("#netsvg");
+  if(nv){
+    nv.addEventListener("mouseover",function(ev){var g=ev.target.closest("[data-gh]");if(!g)return;var n=g.dataset.gh;nv.classList.add("hl");
+      nv.querySelectorAll("[data-gh]").forEach(function(x){x.classList.toggle("on",x===g||(NET.nb[n]||{})[x.dataset.gh]>0)});
+      nv.querySelectorAll(".ed").forEach(function(x){x.classList.toggle("on",x.dataset.a===n||x.dataset.b===n)})});
+    nv.addEventListener("mouseout",function(ev){if(ev.relatedTarget&&nv.contains(ev.relatedTarget)&&ev.relatedTarget.closest("[data-gh]"))return;nv.classList.remove("hl");nv.querySelectorAll(".on").forEach(function(x){x.classList.remove("on")})});
+  }
+}
+var NET={nb:{}};
+function netSvg(){
+  var nb={};HEROES.forEach(function(h){nb[h]={}});
+  EV.forEach(function(e){for(var i=0;i<e.h.length;i++)for(var j=i+1;j<e.h.length;j++){var a=e.h[i],b=e.h[j];if(!nb[a]||!nb[b])continue;nb[a][b]=(nb[a][b]||0)+1;nb[b][a]=(nb[b][a]||0)+1}});
+  NET.nb=nb;
+  var first={};HEROES.forEach(function(h){var f=EV.filter(function(e){return e.h.indexOf(h)>=0})[0];first[h]=f?f:{y:9999,s:2}});
+  var hs=HEROES.slice().sort(function(a,b){return first[a].y-first[b].y});
+  var W=1000,H=760,cx=W/2,cy=H/2,R=270,pos={};
+  hs.forEach(function(h,i){var a=-Math.PI/2+i*2*Math.PI/hs.length;pos[h]={x:cx+R*Math.cos(a),y:cy+R*Math.sin(a),a:a}});
+  var ed="",done={};
+  hs.forEach(function(a){Object.keys(nb[a]).forEach(function(b){var k=a<b?a+"|"+b:b+"|"+a;if(done[k])return;done[k]=1;var w=nb[a][b],p=pos[a],q=pos[b];
+    ed+='<path class="ed" data-a="'+esc(a)+'" data-b="'+esc(b)+'" d="M'+p.x.toFixed(1)+' '+p.y.toFixed(1)+' Q'+cx+' '+cy+' '+q.x.toFixed(1)+' '+q.y.toFixed(1)+'" stroke-width="'+(0.8+w*0.9).toFixed(1)+'" stroke-opacity="'+Math.min(.7,.12+w*.1).toFixed(2)+'"/>'})});
+  var nd=hs.map(function(h){var p=pos[h],c=SAGHE[first[h].s].c,deg=Object.keys(nb[h]).length,cos=Math.cos(p.a),anc=Math.abs(cos)<.2?"middle":(cos>0?"start":"end"),lx=p.x+Math.cos(p.a)*18,ly=p.y+Math.sin(p.a)*18+4;
+    return '<g class="nd" data-gh="'+esc(h)+'" tabindex="0"><circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="'+(6+Math.min(8,deg*.5)).toFixed(1)+'" fill="'+c+'"/><text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" text-anchor="'+anc+'">'+esc(h)+'</text></g>'}).join("");
+  return '<svg id="netsvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Rete di connessioni tra i personaggi">'+ed+nd+'</svg>';
 }
 
 var LM=null,LG=null,FIT=false;
