@@ -66,7 +66,7 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 #fnsvg .fb.i circle{stroke:#E7EAF0}
 #fnsvg .fb text{fill:#E7EAF0;font:600 10.5px 'JetBrains Mono',monospace}
 #fnsvg .fb.i text{font:italic 700 12px Georgia,serif}
-#fnsvg .dim{opacity:.1}
+#fnsvg .fn.bg text{opacity:0}
 .netbar{display:flex;align-items:center;gap:12px;min-height:40px;margin:8px 0}
 .netbar b{font-family:"Bricolage Grotesque";font-size:18px}
 .sel button{text-align:left;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
@@ -429,7 +429,7 @@ function rSaghe(){
     var a=es[0].y,b=es[es.length-1].y;
     var hs=[];es.forEach(function(e){e.h.forEach(function(h){if(hs.indexOf(h)<0)hs.push(h)})});
     return '<div class="card" style="border-top:3px solid '+s.c+'"><span class="tag mono">'+a+' – '+b+' · '+es.length+' film</span><h3>'+s.n+'</h3><p>'+s.d+'</p><p class="tag">'+(hs.slice(0,6).join(", ")||"Nuovi protagonisti")+'</p><p><button class="lnk" data-sg="'+i+'" style="background:'+s.c+';color:#10131C">Riassunto</button></p><div class="list">'+es.map(rowBtn).join("")+'</div></div>';
-  }).join("")+'</div>'+'<div class="net fnet"><h3>Rete dei film</h3><p class="tag">Ogni filo collega due film della trama. Il pallino con il numero indica quanti personaggi compaiono in entrambi; il pallino (i) spiega il motivo del collegamento. Passa il mouse sui pallini, clicca un film per aprirlo.</p><svg id="fnsvg" viewBox="0 0 1300 860" role="img" aria-label="Rete di connessioni tra i film"><g id="fne"></g><g id="fnb"></g><g id="fnn"></g></svg><div id="fncard" class="netcard" hidden></div></div>';
+  }).join("")+'</div>'+'<div class="net fnet"><h3>Rete dei film</h3><p class="tag">Ogni filo collega due film della trama. Clicca un film per metterlo al centro: sui suoi fili compaiono un pallino con il numero dei personaggi in comune e un pallino (i) con il motivo del collegamento. Passa il mouse sui pallini per leggerli.</p><div id="fnbar" class="netbar"></div><svg id="fnsvg" viewBox="0 0 1300 860" role="img" aria-label="Rete di connessioni tra i film"><g id="fne"></g><g id="fnb"></g><g id="fnn"></g></svg><div id="fncard" class="netcard" hidden></div></div>';
   filmNet();
 }
 var SHORT={"Guardiani della Galassia Vol. 2":"Guardiani Vol. 2","Guardiani della Galassia Vol. 3":"Guardiani Vol. 3","Ant-Man and the Wasp: Quantumania":"Quantumania","Captain America: Brave New World":"Brave New World","Doctor Strange nel multiverso della follia":"Multiverse of Madness","Shang-Chi e la leggenda dei Dieci Anelli":"Shang-Chi","The Falcon and the Winter Soldier":"Falcon e Winter Soldier","Black Panther: Wakanda Forever":"Wakanda Forever","I Guardiani della Galassia":"I Guardiani"};
@@ -468,33 +468,67 @@ function filmNet(){
   function bez(A,B,e){var ex=B.x-A.x,ey=B.y-A.y,el=Math.sqrt(ex*ex+ey*ey)+.01,ux=ex/el,uy=ey/el,px=-uy,py=ux,amp=Math.min(46,el*.14)*((e.a*5+e.b*3)%2?1:-1)*(.75+.25*((e.a+e.b)%3)/2);
     return {el:el,x0:A.x,y0:A.y,x1:A.x+ux*el/3+px*amp,y1:A.y+uy*el/3+py*amp,x2:A.x+ux*el*2/3-px*amp,y2:A.y+uy*el*2/3-py*amp,x3:B.x,y3:B.y}}
   function at(c,t){var u=1-t;return [u*u*u*c.x0+3*u*u*t*c.x1+3*u*t*t*c.x2+t*t*t*c.x3,u*u*u*c.y0+3*u*u*t*c.y1+3*u*t*t*c.y2+t*t*t*c.y3]}
-  var hov=null;
+  var hov=null,foc=null,settle=false,raf=0,card=document.querySelector("#fncard"),hideT=0,bar=document.querySelector("#fnbar");
+  N.forEach(function(n){n.cx=n.x;n.cy=n.y;n.tx=n.x;n.ty=n.y;n.op=1;n.top=1;n.s=1;n.ts=1});
+  function lab(n,side){var t=n.el.querySelector("text"),rr=n.rr*n.ts/1;
+    if(side==="r"){t.setAttribute("x",n.rr+5);t.setAttribute("y",4);t.setAttribute("text-anchor","start")}
+    else if(side==="l"){t.setAttribute("x",-n.rr-5);t.setAttribute("y",4);t.setAttribute("text-anchor","end")}
+    else if(side==="t"){t.setAttribute("x",0);t.setAttribute("y",-n.rr-7);t.setAttribute("text-anchor","middle")}
+    else{t.setAttribute("x",0);t.setAttribute("y",n.rr+17);t.setAttribute("text-anchor","middle")}}
   function draw(){
-    E.forEach(function(e){var A=N[e.a],B=N[e.b],c=bez(A,B,e),on=hov!==null&&(e.a===hov||e.b===hov);
+    var fid=foc!==null?foc:hov;
+    E.forEach(function(e){var A=N[e.a],B=N[e.b],c=bez(A,B,e),on=fid!==null&&(e.a===fid||e.b===fid),dim=fid!==null&&!on;
       e.el.setAttribute("d","M"+c.x0.toFixed(1)+" "+c.y0.toFixed(1)+"C"+c.x1.toFixed(1)+" "+c.y1.toFixed(1)+" "+c.x2.toFixed(1)+" "+c.y2.toFixed(1)+" "+c.x3.toFixed(1)+" "+c.y3.toFixed(1));
       var kd=Math.max(1,Math.round((c.el*1.03-2)/8));e.el.setAttribute("pathLength",8*kd+2);e.el.classList.toggle("on",on);
-      var dim=hov!==null&&!on;
-      var pc=e.bc?at(c,.4):null,pi=at(c,e.bc?.62:.5);
-      if(e.bc){e.bc.setAttribute("transform","translate("+pc[0].toFixed(1)+" "+pc[1].toFixed(1)+")");e.bc.classList.toggle("dim",dim)}
-      e.bi.setAttribute("transform","translate("+pi[0].toFixed(1)+" "+pi[1].toFixed(1)+")");e.bi.classList.toggle("dim",dim);
-      e.el.style.opacity=dim?.25:1});
-    var nb={};if(hov!==null){nb[hov]=1;E.forEach(function(e){if(e.a===hov)nb[e.b]=1;if(e.b===hov)nb[e.a]=1})}
-    N.forEach(function(n,i){n.el.setAttribute("transform","translate("+n.x.toFixed(1)+" "+n.y.toFixed(1)+")");n.el.classList.toggle("dim",hov!==null&&!nb[i])})}
-  var card=document.querySelector("#fncard"),hideT=0;
+      e.el.style.opacity=Math.min(A.op,B.op)*(dim?(foc!==null?.12:.3):1);
+      var show=foc!==null&&on,pc=e.bc?at(c,.4):null,pi=at(c,e.bc?.62:.5);
+      if(e.bc){e.bc.style.display=show?"":"none";e.bc.setAttribute("transform","translate("+pc[0].toFixed(1)+" "+pc[1].toFixed(1)+")")}
+      e.bi.style.display=show?"":"none";e.bi.setAttribute("transform","translate("+pi[0].toFixed(1)+" "+pi[1].toFixed(1)+")")});
+    var nb={};if(fid!==null){nb[fid]=1;E.forEach(function(e){if(e.a===fid)nb[e.b]=1;if(e.b===fid)nb[e.a]=1})}
+    N.forEach(function(n,i){n.el.setAttribute("transform","translate("+n.x.toFixed(1)+" "+n.y.toFixed(1)+") scale("+n.s.toFixed(3)+")");
+      n.el.style.opacity=foc!==null?n.op:(fid!==null&&!nb[i]?.15:1)})}
+  function loop(){
+    var busy=false;
+    N.forEach(function(n){n.vx=(n.vx+(n.tx-n.x)*.05)*.8;n.vy=(n.vy+(n.ty-n.y)*.05)*.8;n.x+=n.vx;n.y+=n.vy;n.op+=(n.top-n.op)*.1;n.s+=(n.ts-n.s)*.1;
+      if(Math.abs(n.vx)+Math.abs(n.vy)+Math.abs(n.tx-n.x)+Math.abs(n.ty-n.y)>.4||Math.abs(n.top-n.op)>.01||Math.abs(n.ts-n.s)>.01)busy=true});
+    draw();raf=busy?requestAnimationFrame(loop):0}
+  function kick(){if(!raf)raf=requestAnimationFrame(loop)}
+  function head(){
+    if(foc===null){bar.innerHTML='<span class="tag">Clicca un film per metterlo al centro e vedere i suoi collegamenti.</span>';return}
+    var n=N[foc],k=E.filter(function(e){return e.a===foc||e.b===foc}).length;
+    bar.innerHTML='<b>'+esc(n.e.t)+'</b><span class="tag">'+n.e.y+' · '+k+' collegamenti</span><button class="lnk" data-e="'+n.e.i+'">Apri scheda</button><button class="lnk" id="fnall">Mostra tutti</button>'}
+  function focus(i){
+    foc=i;card.hidden=true;
+    if(i===null){N.forEach(function(n){n.tx=n.cx;n.ty=n.cy;n.top=1;n.ts=1;gn.appendChild(n.el);n.el.classList.remove("bg");lab(n,"r")})}
+    else{
+      N.forEach(function(n){if(!settle)n.cx=n.cx});settle=false;
+      var F=N[i],nbs=[];E.forEach(function(e){if(e.a===i)nbs.push(e.b);else if(e.b===i)nbs.push(e.a)});
+      nbs.sort(function(a,b){return N[a].cy-N[b].cy});
+      F.tx=W/2;F.ty=H/2;F.top=1;F.ts=1.35;
+      var isN={};nbs.forEach(function(j,k){var a=-Math.PI/2+k*2*Math.PI/nbs.length,n=N[j];isN[j]=1;
+        n.tx=W/2+Math.cos(a)*470;n.ty=H/2+Math.sin(a)*300;n.top=1;n.ts=1;n.el.classList.remove("bg");
+        var c=Math.cos(a);lab(n,c>.25?"r":(c<-.25?"l":(Math.sin(a)<0?"t":"b")))});
+      lab(F,"b");F.el.classList.remove("bg");
+      N.forEach(function(n,j){if(j===i||isN[j])return;
+        n.tx=Math.max(40,Math.min(W-160,W/2+(n.cx-W/2)*1.18));n.ty=Math.max(30,Math.min(H-24,H/2+(n.cy-H/2)*1.18));n.top=.14;n.ts=.8;n.el.classList.add("bg")});
+      N.forEach(function(n,j){if(!isN[j]&&j!==i)gn.insertBefore(n.el,gn.firstChild)});
+      N.forEach(function(n,j){if(isN[j])gn.appendChild(n.el)});gn.appendChild(F.el)}
+    head();kick()}
   function showCard(e,g,kind){
     var box=svg.parentNode.getBoundingClientRect(),r=g.getBoundingClientRect(),a=N[e.a].e,b=N[e.b].e;
-    var head='<b>'+esc(a.t)+' ↔ '+esc(b.t)+'</b><span class="tag mono">'+a.y+' · '+b.y+'</span>';
-    card.innerHTML=head+(kind==="c"?'<p><strong>Personaggi in entrambi i film ('+e.sh.length+')</strong><br>'+e.sh.map(esc).join(", ")+'</p>':'<p>'+esc(e.t)+'</p>');
+    var hd='<b>'+esc(a.t)+' ↔ '+esc(b.t)+'</b><span class="tag mono">'+a.y+' · '+b.y+'</span>';
+    card.innerHTML=hd+(kind==="c"?'<p><strong>Personaggi in entrambi i film ('+e.sh.length+')</strong><br>'+e.sh.map(esc).join(", ")+'</p>':'<p>'+esc(e.t)+'</p>');
     card.hidden=false;var cw=card.offsetWidth,ch=card.offsetHeight,x=r.left-box.left+r.width/2-cw/2,y=r.top-box.top-ch-10;
     if(y<0)y=r.bottom-box.top+10;x=Math.max(0,Math.min(box.width-cw,x));card.style.left=x+"px";card.style.top=y+"px"}
   function hideSoon(){clearTimeout(hideT);hideT=setTimeout(function(){hov=null;card.hidden=true;draw()},260)}
   svg.addEventListener("mouseover",function(ev){
-    var b=ev.target.closest(".fb");if(b){clearTimeout(hideT);var e=E[+b.dataset.ei];hov=null;showCard(e,b,b.dataset.k);return}
-    var g=ev.target.closest(".fn");if(g){clearTimeout(hideT);hov=+g.dataset.n;card.hidden=true;draw()}});
-  svg.addEventListener("mouseout",function(ev){if(ev.target.closest(".fb")||ev.target.closest(".fn"))hideSoon()});
-  svg.addEventListener("click",function(ev){var g=ev.target.closest(".fn");if(g)openEv(N[+g.dataset.n].e.i)});
-  svg.addEventListener("keydown",function(ev){if(ev.key==="Enter"){var g=ev.target.closest(".fn");if(g)openEv(N[+g.dataset.n].e.i)}});
-  draw();
+    var b=ev.target.closest(".fb");if(b){clearTimeout(hideT);showCard(E[+b.dataset.ei],b,b.dataset.k);return}
+    var g=ev.target.closest(".fn");if(g&&foc===null){clearTimeout(hideT);hov=+g.dataset.n;card.hidden=true;draw()}});
+  svg.addEventListener("mouseout",function(ev){if(ev.target.closest(".fb")){card.hidden=true;return}if(ev.target.closest(".fn")&&foc===null)hideSoon()});
+  svg.addEventListener("click",function(ev){var g=ev.target.closest(".fn");if(!g)return;var i=+g.dataset.n;hov=null;focus(foc===i?null:i)});
+  svg.addEventListener("keydown",function(ev){if(ev.key==="Enter"){var g=ev.target.closest(".fn");if(g){var i=+g.dataset.n;focus(foc===i?null:i)}}});
+  bar.addEventListener("click",function(ev){if(ev.target.id==="fnall")focus(null)});
+  head();draw();
 }
 function heroCard(h){
   var es=EV.filter(function(e){return e.h.indexOf(h)>=0});
