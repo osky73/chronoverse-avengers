@@ -470,6 +470,7 @@ function setLvl(l){
 }
 function show(v){
   S.view=v;
+  var hh=document.querySelector(".hero");if(hh)hh.hidden=(v!=="timeline");
   document.querySelectorAll(".view").forEach(function(x){x.classList.add("hidden")});
   $("#v-"+({timeline:"timeline",saghe:"saghe",personaggi:"personaggi",mappa:"mappa"})[v]).classList.remove("hidden");
   document.querySelectorAll(".tab,.bnav button").forEach(function(t){t.setAttribute("aria-selected",t.dataset.v===v)});
