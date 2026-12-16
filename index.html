@@ -546,7 +546,9 @@ function rMap(keep){
   });
   if(S.hero){
     var pts=es.map(function(e){return PL[e.p]}).filter(function(p){return p.t==="e"}).map(function(p){return p.ll});
-    if(pts.length>1)L.polyline(pts,{color:"#D94B45",weight:2,dashArray:"6 6"}).addTo(LG);
+    var cv=[];for(var i=1;i<pts.length;i++){var a=pts[i-1],b=pts[i],dx=b[1]-a[1],dy=b[0]-a[0],d=Math.sqrt(dx*dx+dy*dy);if(d<1e-6)continue;var am=Math.min(8,d*.16)*(i%2?1:-1),px=-dy/d*am,py=dx/d*am;var c1=[a[0]+dy/3+py,a[1]+dx/3+px],c2=[a[0]+dy*2/3-py,a[1]+dx*2/3-px];for(var k=0;k<=24;k++){var t=k/24,u=1-t,w0=u*u*u,w1=3*u*u*t,w2=3*u*t*t,w3=t*t*t;cv.push([w0*a[0]+w1*c1[0]+w2*c2[0]+w3*b[0],w0*a[1]+w1*c1[1]+w2*c2[1]+w3*b[1]])}cv.push(null)}
+    var seg=[],cur2=[];cv.forEach(function(q){if(q===null){if(cur2.length>1)seg.push(cur2);cur2=[]}else cur2.push(q)});if(cur2.length>1)seg.push(cur2);
+    seg.forEach(function(sg){L.polyline(sg,{color:"#D94B45",weight:2,dashArray:"6 6",smoothFactor:0}).addTo(LG)});
     var n=0;es.forEach(function(e){var p=PL[e.p];if(p.t!=="e")return;n++;L.marker(p.ll,{interactive:false,icon:L.divIcon({className:"",html:'<div style="font:500 11px JetBrains Mono;background:#D94B45;color:#fff;border-radius:50%;width:18px;height:18px;text-align:center;line-height:18px;margin:-9px 0 0 10px">'+n+'</div>'})}).addTo(LG)});
   }
   if(!keep&&LM){
@@ -570,7 +572,7 @@ function uniBg(){
   return o;
 }
 function drawUni(es,y){
-  var svg='<g stroke="#2a3550" stroke-width="1" fill="none"><path d="M340 280 Q240 200 150 140"/><path d="M340 280 Q440 190 540 120"/><path d="M340 280 Q470 330 560 340"/><path d="M340 280 L340 60" stroke-dasharray="4 5"/></g>';
+  var svg='<g stroke="#2a3550" stroke-width="1" fill="none"><path d="M340 280 Q240 200 150 140"/><path d="M340 280 Q440 190 540 120"/><path d="M340 280 Q470 330 560 340"/><path d="M340 280 C305 220 375 120 340 60" stroke-dasharray="4 5"/></g>';
   var cnt={e:0};es.forEach(function(e){if(PL[e.p].t==="e")cnt.e++;else cnt[e.p]=(cnt[e.p]||0)+1});
   function node(id,x,yy,name,c,col,active){
     var on=S.usel===id;
