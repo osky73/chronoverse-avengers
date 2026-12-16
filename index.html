@@ -60,11 +60,11 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 .sel button:hover{border-color:var(--go);box-shadow:0 0 24px rgba(213,166,74,.15)}
 .sel b{display:block;font-family:'Bricolage Grotesque';font-size:17px}
 .sel span{color:var(--mu);font-size:13px}
-.ask{max-width:1100px;margin:0 auto 18px;padding:0 24px}
-.ask form{display:flex;gap:8px}
-.ask input{flex:1;min-width:0;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;color:var(--tx);font:inherit}
+.ask{margin:0;padding:12px 24px 0}
+.ask form{display:flex;gap:6px;max-width:460px}
+.ask input{flex:1;min-width:0;background:var(--sf);border:1px solid var(--bd);border-radius:999px;padding:7px 14px;color:var(--tx);font:inherit;font-size:13px}
 .ask input:focus{outline:2px solid var(--go);outline-offset:1px}
-.ask .btn{padding:0 18px}
+.ask .btn{padding:0 14px;border-radius:999px;font-size:13px;height:32px}
 #ans{margin-top:10px}
 #ans .card{padding:14px 16px}
 #ans p{margin:0 0 8px;color:var(--tx)}
@@ -210,17 +210,18 @@ footer{max-width:1100px;margin:0 auto;padding:20px 24px 40px;color:var(--mu);fon
     <button class="tab" role="tab" data-v="mappa">Mappa</button>
   </nav>
 </header>
+<section class="ask" aria-label="Fai una domanda">
+<form id="askf"><input id="askq" type="text" autocomplete="off" maxlength="300" placeholder="Fai una domanda, per esempio: Dove appare Spider-Man? Cosa succede nel 2018?" aria-label="Domanda"><button class="btn pri" type="submit">Chiedi</button></form>
+
+<div id="ans" aria-live="polite"></div>
+</section>
 <section class="hero">
   <p class="k mono">Archivio interattivo · Universo cinematografico Marvel</p>
   <h1>Ogni evento cambia il destino dell'universo</h1>
   <p class="s">Segui la storia degli Avengers anno per anno, per grandi capitoli, dal punto di vista di ogni eroe o sulla mappa dei luoghi. Quattro viste, gli stessi dati.</p>
 </section>
 <div class="sel"><button data-v="timeline"><b>Timeline</b><span>Anno per anno</span></button><button data-v="saghe"><b>Saghe</b><span>Per grandi capitoli</span></button><button data-v="personaggi"><b>Personaggi</b><span>Dal punto di vista di un eroe</span></button><button data-v="mappa"><b>Mappa</b><span>Terra e universo</span></button></div>
-<section class="ask" aria-label="Fai una domanda">
-<form id="askf"><input id="askq" type="text" autocomplete="off" maxlength="300" placeholder="Fai una domanda, per esempio: Dove appare Spider-Man? Cosa succede nel 2018?" aria-label="Domanda"><button class="btn pri" type="submit">Chiedi</button></form>
 
-<div id="ans" aria-live="polite"></div>
-</section>
 <main>
   <div id="v-timeline" class="view"></div>
   <div id="v-saghe" class="view hidden"></div>
