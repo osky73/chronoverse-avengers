@@ -664,7 +664,7 @@ document.addEventListener("click",function(ev){
   if(t.closest("[data-h]")){openHero(t.closest("[data-h]").dataset.h);return}
   if(t.closest("[data-gh]")){openHero(t.closest("[data-gh]").dataset.gh);return}
   if(t.closest("[data-gm]")){goMap(+t.closest("[data-gm]").dataset.gm);return}
-  if(t.closest("#trace")){S.hero=S.hsel;S.yi=YEARS.length-1;S.prev=false;show("mappa");setLvl("e");return}
+  if(t.closest("#trace")){S.hero=S.hsel;var hy=0;EV.forEach(function(e){if(e.h.indexOf(S.hero)>=0&&e.y>hy)hy=e.y});S.yi=Math.max(0,YEARS.indexOf(hy));S.prev=false;show("mappa");setLvl("e");return}
   if(t.closest("#noh")){S.hero=null;rMap();return}
   if(t.id==="back"){$("#drawer").classList.remove("on");document.body.classList.remove("dopen");setLvl("e");return}
   if(t.id==="dx"){$("#drawer").classList.remove("on");document.body.classList.remove("dopen");return}
