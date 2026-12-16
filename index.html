@@ -34,7 +34,7 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 @media(min-width:761px){.net{display:block}}
 .net h3{margin:0 0 6px;font-family:"Bricolage Grotesque"}
 #netsvg{width:100%;height:auto;max-height:80vh;display:block}
-#netsvg .ed{stroke:#9AA3B5;stroke-linecap:round;stroke-dasharray:2 6}
+#netsvg .ed{fill:none;stroke:#9AA3B5;stroke-linecap:round;stroke-dasharray:2 6}
 #netsvg .ed.b{stroke:#D5A64A;stroke-dasharray:none}
 #netsvg .ed.b.on{stroke:#D94B45}
 .lg{display:inline-flex;align-items:center;gap:8px;margin-right:18px}
@@ -44,7 +44,7 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 #netsvg .nd circle{stroke:#10131C;stroke-width:2.5}
 #netsvg .nd:focus{outline:none}
 #netsvg .bd{cursor:help}
-#netsvg .bd circle{fill:#10131C;stroke:#D5A64A;stroke-width:2}
+#netsvg .bd circle{fill:#05070B;fill-opacity:1;stroke:#D5A64A;stroke-width:2}
 #netsvg .bd text{fill:#E7EAF0;font:600 11px 'JetBrains Mono',monospace}
 .net{position:relative}
 .netcard{position:absolute;z-index:5;width:min(340px,90%);background:#F6F3EC;color:#151922;border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.45);pointer-events:none;font-size:14px;line-height:1.4}
@@ -419,7 +419,7 @@ function netInit(){
   alpha=.05;N.forEach(function(n){n.cx=n.x;n.cy=n.y;n.tx=n.x;n.ty=n.y});
   var ge=svg.querySelector("#nete"),gn=svg.querySelector("#netn");
   ge.innerHTML="";gn.innerHTML="";
-  E.forEach(function(e){var l=document.createElementNS(NS,"line");l.setAttribute("class","ed"+(e.bond?" b":""));e.el=l;ge.appendChild(l)});
+  E.forEach(function(e){var l=document.createElementNS(NS,"path");l.setAttribute("class","ed"+(e.bond?" b":""));e.el=l;ge.appendChild(l)});
   var gb=svg.querySelector("#netb");gb.innerHTML="";
   E.forEach(function(e,k){e.bgs=e.evs.map(function(ev,m){var g=document.createElementNS(NS,"g");g.setAttribute("class","bd");g.dataset.ei=k;g.dataset.em=m;g.style.display="none";
     g.innerHTML='<circle r="12"/><text y="4" text-anchor="middle">'+(ev.i+1)+'</text>';gb.appendChild(g);return g})});
@@ -434,10 +434,14 @@ function netInit(){
   function draw(){
     var fid=NET.foc!==null?NET.foc:(NET.hov!=null?NET.hov:null);
     E.forEach(function(e){var A=N[e.a],B=N[e.b],on=fid!==null&&(e.a===fid||e.b===fid);
-      e.el.setAttribute("x1",A.x);e.el.setAttribute("y1",A.y);e.el.setAttribute("x2",B.x);e.el.setAttribute("y2",B.y);
-      var showB=NET.foc!==null&&on,nbd=e.bgs.length;
-      var ex=B.x-A.x,ey=B.y-A.y,el=Math.sqrt(ex*ex+ey*ey)+.01,ux=ex/el,uy=ey/el,use=Math.max(el-90,30),pit=nbd>1?Math.min(27,use/(nbd-1)):0,zig=pit<25;
-      e.bgs.forEach(function(g,m){g.style.display=showB?"":"none";if(showB){var d=(m-(nbd-1)/2)*pit,po=zig?(m%2?11:-11):0,mx=(A.x+B.x)/2+ux*d-uy*po,my=(A.y+B.y)/2+uy*d+ux*po;g.setAttribute("transform","translate("+mx.toFixed(1)+" "+my.toFixed(1)+")")}});
+      var ex=B.x-A.x,ey=B.y-A.y,el=Math.sqrt(ex*ex+ey*ey)+.01,ux=ex/el,uy=ey/el,px=-uy,py=ux,
+          amp=Math.min(46,el*.14)*((e.a*5+e.b*3)%2?1:-1)*(.75+.25*((e.a+e.b)%3)/2),
+          c1x=A.x+ux*el/3+px*amp,c1y=A.y+uy*el/3+py*amp,c2x=A.x+ux*el*2/3-px*amp,c2y=A.y+uy*el*2/3-py*amp;
+      e.el.setAttribute("d","M"+A.x.toFixed(1)+" "+A.y.toFixed(1)+"C"+c1x.toFixed(1)+" "+c1y.toFixed(1)+" "+c2x.toFixed(1)+" "+c2y.toFixed(1)+" "+B.x.toFixed(1)+" "+B.y.toFixed(1));
+      var showB=NET.foc!==null&&on,nbd=e.bgs.length,use=Math.max(el-90,30),pit=nbd>1?Math.min(27,use/(nbd-1)):0,sc=nbd>1?Math.min(1,Math.max(.62,pit/26)):1;
+      e.bgs.forEach(function(g,m){g.style.display=showB?"":"none";if(showB){var t=nbd>1?Math.min(.9,Math.max(.1,.5+(m-(nbd-1)/2)*pit/el)):.5,u=1-t,
+        bx=u*u*u*A.x+3*u*u*t*c1x+3*u*t*t*c2x+t*t*t*B.x,by=u*u*u*A.y+3*u*u*t*c1y+3*u*t*t*c2y+t*t*t*B.y;
+        g.setAttribute("transform","translate("+bx.toFixed(1)+" "+by.toFixed(1)+") scale("+sc.toFixed(2)+")")}});
       var o=fid===null?(e.bond?.6:.22):(on?.9:(NET.foc!==null?.03:.08));e.el.style.strokeOpacity=Math.min(A.op,B.op)*o;
       e.el.setAttribute("stroke-width",e.bond?(on?3.2:2.2):(on?1.6:.8));e.el.classList.toggle("on",on)});
     N.forEach(function(n){n.el.setAttribute("transform","translate("+n.x.toFixed(1)+" "+n.y.toFixed(1)+") scale("+n.s.toFixed(3)+")");n.el.style.opacity=n.op})}
