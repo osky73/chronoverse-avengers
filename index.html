@@ -43,7 +43,7 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 .ex{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .xb{background:transparent;border:0;color:inherit;font-size:26px;line-height:1;margin-left:8px;padding:4px 8px;min-width:36px;min-height:36px;cursor:pointer;opacity:.9}
 .xb:hover{opacity:1;color:var(--ac)}
-@media(min-width:900px){body.dopen header,body.dopen .hero,body.dopen .sel,body.dopen .ask,body.dopen main,body.dopen footer{margin-right:420px;max-width:none}body.dopen header{margin-right:0;padding-right:444px}}
+body.dopen{overflow:hidden}
 .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--sf);color:var(--tx);box-shadow:0 6px 24px rgba(0,0,0,.5)}
 .leaflet-popup-content{margin:12px 14px;font-family:'DM Sans',sans-serif}
 .leaflet-container a.leaflet-popup-close-button{color:var(--mu)}
@@ -114,11 +114,20 @@ main{max-width:1100px;margin:0 auto;padding:8px 24px 60px}
 .leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mu);margin-top:10px}
 .node{cursor:pointer}
 .node:hover circle.c{stroke:#fff}
-#drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);background:var(--sf);border-left:1px solid var(--bd);transform:translateX(105%);transition:transform .3s ease;z-index:40;overflow:auto;padding:22px}
-#drawer.on{transform:none}
+#drawer{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,10,16,.66);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s linear .2s}
+#drawer.on{opacity:1;visibility:visible;transition:opacity .2s ease}
+#drawer .sheet{--bg:#FFFFFF;--sf:#F6F3EC;--sf2:#E8E1D0;--tx:#151922;--mu:#4A5468;--bd:rgba(21,25,34,.2);--go:#8A5A00;--ac:#C23A34;position:relative;width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;background:#F6F3EC;color:var(--tx);border-radius:18px;padding:28px 24px 24px;box-shadow:0 24px 70px rgba(0,0,0,.55);transform:translateY(10px) scale(.98);transition:transform .2s ease}
+#drawer.on .sheet{transform:none}
+#drawer .chip{background:#fff}
+#drawer .chip[aria-pressed=true]{background:#fff;border-color:var(--go);color:var(--go)}
+#drawer .btn{color:var(--tx);border-color:rgba(21,25,34,.35);background:#fff}
+#drawer .btn:hover{border-color:var(--go);color:var(--go)}
+#drawer .btn.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+#drawer .sheet h2{padding-right:46px}
 #drawer h2{font-size:28px;margin:8px 0 4px}
 #drawer h4{font-family:"JetBrains Mono";font-size:12px;letter-spacing:.1em;color:var(--go);margin:20px 0 6px;text-transform:uppercase;font-weight:500}
-.x{position:absolute;top:14px;right:14px;background:transparent;border:1px solid var(--bd);border-radius:8px;width:34px;height:34px}
+.x{position:absolute;top:12px;right:12px;background:#fff;color:#151922;border:1px solid rgba(21,25,34,.3);border-radius:12px;width:46px;height:46px;font-size:30px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;z-index:2}
+.x:hover{border-color:#C23A34;color:#C23A34}
 .nav2{display:flex;gap:8px;margin-top:20px}
 .nav2 .btn{flex:1;text-align:left;font-size:13px}
 footer{max-width:1100px;margin:0 auto;padding:20px 24px 40px;color:var(--mu);font-size:12px;border-top:1px solid var(--bd)}
@@ -167,7 +176,7 @@ footer{max-width:1100px;margin:0 auto;padding:20px 24px 40px;color:var(--mu);fon
   </div>
 </main>
 <nav class="bnav"><button data-v="timeline">Timeline</button><button data-v="saghe">Saghe</button><button data-v="personaggi">Personaggi</button><button data-v="mappa">Mappa</button></nav>
-<aside id="drawer" aria-live="polite"><button class="x" id="dx" aria-label="Chiudi">×</button><div id="dc"></div></aside>
+<aside id="drawer" aria-live="polite"><div class="sheet" role="dialog" aria-modal="true" aria-label="Dettagli"><button class="x" id="dx" aria-label="Chiudi">×</button><div id="dc"></div></div></aside>
 <footer>Progetto non ufficiale e a scopo divulgativo. Nomi e personaggi appartengono ai rispettivi proprietari. I luoghi di finzione (Sokovia, Wakanda) hanno una posizione puramente indicativa sulla mappa. Mappa: © OpenStreetMap contributors.</footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -444,7 +453,7 @@ document.addEventListener("click",function(ev){
   var n=t.closest(".node");if(n){pickNode(n.dataset.n);return}
   if(t.id==="uni"&&S.usel)closeNode()
 });
-document.addEventListener("keydown",function(ev){if(ev.key==="Escape")$("#drawer").classList.remove("on");document.body.classList.remove("dopen");if((ev.key==="Enter"||ev.key===" ")&&ev.target.classList&&ev.target.classList.contains("node")){ev.preventDefault();ev.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"){$("#drawer").classList.remove("on");document.body.classList.remove("dopen")}if((ev.key==="Enter"||ev.key===" ")&&ev.target.classList&&ev.target.classList.contains("node")){ev.preventDefault();ev.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
 (function(){var u=$("#uni"),d0=0;
 u.addEventListener("wheel",function(e){if(e.deltaY<0)toEarth()},{passive:true});
 function dist(t){var a=t[0],b=t[1];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
@@ -498,7 +507,7 @@ function ask(q){
 }
 var askN=0;
 $("#askf").addEventListener("submit",function(ev){ev.preventDefault();var q=$("#askq").value.trim();if(!q)return;ask(q)});
-document.addEventListener("click",function(ev){var m=ev.target.closest("#mxb");if(m){var p=m.parentElement.nextElementSibling,o=p.hidden;p.hidden=!o;m.textContent=o?"Meno":"Altro";m.setAttribute("aria-expanded",o)}});
+document.addEventListener("click",function(ev){if(ev.target.id==="drawer"){$("#drawer").classList.remove("on");document.body.classList.remove("dopen");return}var m=ev.target.closest("#mxb");if(m){var p=m.parentElement.nextElementSibling,o=p.hidden;p.hidden=!o;m.textContent=o?"Meno":"Altro";m.setAttribute("aria-expanded",o)}});
 document.addEventListener("click",function(ev){var b=ev.target.closest("[data-q]");if(b){$("#askq").value=b.dataset.q;ask(b.dataset.q)}});
 show("timeline");
 </script>
