@@ -172,7 +172,6 @@ footer{max-width:1100px;margin:0 auto;padding:20px 24px 40px;color:var(--mu);fon
   <div id="v-personaggi" class="view hidden"></div>
   <div id="v-mappa" class="view hidden">
     <div class="mapbar">
-      <button class="btn" id="play" aria-label="Riproduci la cronologia"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg></button>
       <span class="yl" id="yl"></span>
       <input type="range" id="sl" min="0" value="0" aria-label="Anno">
     </div>
@@ -446,7 +445,7 @@ function show(v){
 }
 var timer=null;
 var ICP="<svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\"><path d=\"M7 4.5v15l12-7.5z\" fill=\"currentColor\"/></svg>",ICZ="<svg class=\"ic\" viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" aria-hidden=\"true\"><path d=\"M6 4.5h4v15H6zM14 4.5h4v15h-4z\" fill=\"currentColor\"/></svg>";
-function stopPlay(){if(timer){clearInterval(timer);timer=null;$("#play").innerHTML=ICP;$("#play").setAttribute("aria-label","Riproduci la cronologia")}}
+function stopPlay(){if(timer){clearInterval(timer);timer=null}}
 document.addEventListener("click",function(ev){
   var t=ev.target;
   var b=t.closest("[data-e]");if(b){openEv(+b.dataset.e);return}
