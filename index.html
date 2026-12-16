@@ -41,7 +41,7 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 #netsvg .ed.on{stroke:#D94B45}
 #netsvg .nd{cursor:pointer}
 #netsvg .nd text{fill:#E7EAF0;font:500 14px 'DM Sans',sans-serif;paint-order:stroke;stroke:#10131C;stroke-width:4px;stroke-linejoin:round}
-#netsvg .nd circle{stroke:#10131C;stroke-width:2.5}
+#netsvg .nd circle{stroke:none}
 #netsvg .nd:focus{outline:none}
 #netsvg .bd{cursor:help}
 #netsvg .bd circle{fill:#05070B;fill-opacity:1;stroke:#D5A64A;stroke-width:2}
@@ -438,6 +438,7 @@ function netInit(){
           amp=Math.min(46,el*.14)*((e.a*5+e.b*3)%2?1:-1)*(.75+.25*((e.a+e.b)%3)/2),
           c1x=A.x+ux*el/3+px*amp,c1y=A.y+uy*el/3+py*amp,c2x=A.x+ux*el*2/3-px*amp,c2y=A.y+uy*el*2/3-py*amp;
       e.el.setAttribute("d","M"+A.x.toFixed(1)+" "+A.y.toFixed(1)+"C"+c1x.toFixed(1)+" "+c1y.toFixed(1)+" "+c2x.toFixed(1)+" "+c2y.toFixed(1)+" "+B.x.toFixed(1)+" "+B.y.toFixed(1));
+      if(!e.bond){var kd=Math.max(1,Math.round((el*1.03-2)/8));e.el.setAttribute("pathLength",8*kd+2)}
       var showB=NET.foc!==null&&on,nbd=e.bgs.length,use=Math.max(el-90,30),pit=nbd>1?Math.min(27,use/(nbd-1)):0,sc=nbd>1?Math.min(1,Math.max(.62,pit/26)):1;
       e.bgs.forEach(function(g,m){g.style.display=showB?"":"none";if(showB){var t=nbd>1?Math.min(.9,Math.max(.1,.5+(m-(nbd-1)/2)*pit/el)):.5,u=1-t,
         bx=u*u*u*A.x+3*u*u*t*c1x+3*u*t*t*c2x+t*t*t*B.x,by=u*u*u*A.y+3*u*u*t*c1y+3*u*t*t*c2y+t*t*t*B.y;
