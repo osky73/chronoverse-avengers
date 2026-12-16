@@ -221,7 +221,7 @@ footer{max-width:1100px;margin:0 auto;padding:20px 24px 40px;color:var(--mu);fon
 <div id="ans" aria-live="polite"></div>
 </section>
 <section class="hero">
-  <h1>Ogni evento cambia il destino dell'universo</h1>
+  <h1>Ogni film cambia il destino dell'universo</h1>
   <p class="s">Segui la storia degli Avengers anno per anno, per grandi capitoli, dal punto di vista di ogni eroe o sulla mappa dei luoghi. Quattro viste, gli stessi dati.</p>
 </section>
 <div class="sel"><button data-v="timeline"><b>Timeline</b><span>Anno per anno</span></button><button data-v="saghe"><b>Saghe</b><span>Per grandi capitoli</span></button><button data-v="personaggi"><b>Personaggi</b><span>Dal punto di vista di un eroe</span></button><button data-v="mappa"><b>Mappa</b><span>Terra e universo</span></button></div>
@@ -352,7 +352,7 @@ function rTimeline(){
 var SSUM=["Prima che esistessero gli Avengers, ogni eroe vive la propria storia di origine, lontano dagli altri. Steve Rogers, un giovane fragile ma determinato, diventa Captain America durante la Seconda guerra mondiale e combatte l'Hydra, prima di finire congelato nel ghiaccio per decenni. Nel 1995 Carol Danvers ottiene i suoi poteri cosmici e, senza saperlo, ispira in Nick Fury l'idea di un gruppo di eroi straordinari. Nel 2010 Tony Stark costruisce la prima armatura per fuggire dalla prigionia e decide di cambiare strada, mentre nel 2011 Thor, il dio del tuono, viene esiliato sulla Terra e impara cosa significa essere un vero eroe. Sono storie separate, ma ognuna aggiunge un tassello: insieme preparano il terreno alla nascita della squadra.","È la grande saga centrale dell'universo cinematografico. Tutto comincia a New York, dove per la prima volta gli eroi si uniscono contro Loki e l'invasione dei Chitauri. Da lì la strada si fa più complicata: il mondo oscuro di Thor, la caduta dello S.H.I.E.L.D. dall'interno, la minaccia di Ultron nata da un errore di Tony e la frattura della Civil War, che divide gli Avengers. Intanto il cosmo si apre con i Guardiani della Galassia, la magia entra in scena con il Dottor Strange, Thor affronta Ragnarok e Wakanda si rivela al mondo. Tutti questi fili convergono su Thanos e le Gemme dell'Infinito: in Infinity War metà dell'universo svanisce, e in Endgame gli eroi superstiti trovano il modo di rimediare, a un costo altissimo.","Dopo la sconfitta di Thanos l'universo non torna semplicemente alla normalità: si rompe in più realtà. Varianti e linee temporali si intrecciano, il multiverso si apre e personaggi che sembravano distanti si incontrano in modi imprevisti. I vecchi eroi lasciano spazio a nuove generazioni, che raccolgono la loro eredità tra dubbi e responsabilità, mentre squadre improvvisate e antieroi cercano di rimediare agli errori del passato. All'orizzonte c'è una minaccia ancora più grande, Doomsday, che metterà alla prova tutti insieme. È una saga ancora in corso, fatta di scelte che cambiano più mondi contemporaneamente."];
 function openSaga(i){
   var s=SAGHE[i],es=EV.filter(function(e){return e.s===i});
-  $("#dc").innerHTML='<span class="tag mono"><i class="dot2" style="background:'+s.c+'"></i>'+es[0].y+' – '+es[es.length-1].y+' · '+es.length+' eventi</span><h2>'+s.n+'</h2><p>'+SSUM[i]+'</p>';
+  $("#dc").innerHTML='<span class="tag mono"><i class="dot2" style="background:'+s.c+'"></i>'+es[0].y+' – '+es[es.length-1].y+' · '+es.length+' film</span><h2>'+s.n+'</h2><p>'+SSUM[i]+'</p>';
   $("#dc").scrollTop=0;$("#drawer").classList.add("on");document.body.classList.add("dopen");
 }
 function rSaghe(){
@@ -360,12 +360,12 @@ function rSaghe(){
     var es=EV.filter(function(e){return e.s===i});
     var a=es[0].y,b=es[es.length-1].y;
     var hs=[];es.forEach(function(e){e.h.forEach(function(h){if(hs.indexOf(h)<0)hs.push(h)})});
-    return '<div class="card" style="border-top:3px solid '+s.c+'"><span class="tag mono">'+a+' – '+b+' · '+es.length+' eventi</span><h3>'+s.n+'</h3><p>'+s.d+'</p><p class="tag">'+(hs.slice(0,6).join(", ")||"Nuovi protagonisti")+'</p><p><button class="lnk" data-sg="'+i+'" style="background:'+s.c+';color:#10131C">Riassunto</button></p><div class="list">'+es.map(rowBtn).join("")+'</div></div>';
+    return '<div class="card" style="border-top:3px solid '+s.c+'"><span class="tag mono">'+a+' – '+b+' · '+es.length+' film</span><h3>'+s.n+'</h3><p>'+s.d+'</p><p class="tag">'+(hs.slice(0,6).join(", ")||"Nuovi protagonisti")+'</p><p><button class="lnk" data-sg="'+i+'" style="background:'+s.c+';color:#10131C">Riassunto</button></p><div class="list">'+es.map(rowBtn).join("")+'</div></div>';
   }).join("")+'</div>';
 }
 function heroCard(h){
   var es=EV.filter(function(e){return e.h.indexOf(h)>=0});
-  return '<div class="card"><div class="hh">'+av(h,'lg')+'<h3>'+h+'</h3></div>'+(HB[h]?'<p class="bio">'+HB[h][0]+' <button class="lnk" id="mxb" aria-expanded="false">altro</button></p><p class="more" hidden>'+HB[h][1]+'</p>':'')+'<p class="tag">'+es.length+' eventi · dal '+es[0].y+' al '+es[es.length-1].y+'</p><div class="list">'+es.map(rowBtn).join("")+'</div><p><button class="btn pri iconb" id="trace" aria-label="Mappa" title="Mappa"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button></p></div>';
+  return '<div class="card"><div class="hh">'+av(h,'lg')+'<h3>'+h+'</h3></div>'+(HB[h]?'<p class="bio">'+HB[h][0]+' <button class="lnk" id="mxb" aria-expanded="false">altro</button></p><p class="more" hidden>'+HB[h][1]+'</p>':'')+'<p class="tag">'+es.length+' film · dal '+es[0].y+' al '+es[es.length-1].y+'</p><div class="list">'+es.map(rowBtn).join("")+'</div><p><button class="btn pri iconb" id="trace" aria-label="Mappa" title="Mappa"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button></p></div>';
 }
 function openHero(h){
   S.hsel=h;
@@ -376,7 +376,7 @@ function openHero(h){
 function rPers(){
   var hint='<p class="tag" style="margin:0 0 12px">Scegli un eroe per ricostruire la storia dal suo punto di vista.</p>';
   var chips='<div class="bar">'+HEROES.map(function(x){return '<button class="chip" data-h="'+x+'">'+x+'</button>'}).join("")+'</div>';
-  $("#v-personaggi").innerHTML=hint+chips+'<div class="net"><h3>Rete di connessioni</h3><p class="tag"><span class="lg"><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#D5A64A" stroke-width="2.5" stroke-linecap="round"/></svg> stesso gruppo o compagni</span> <span class="lg"><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#9AA3B5" stroke-width="1.5" stroke-dasharray="2 5" stroke-linecap="round"/></svg> solo presenti negli stessi eventi</span></p>'+netSvg()+'</div>';
+  $("#v-personaggi").innerHTML=hint+chips+'<div class="net"><h3>Rete di connessioni</h3><p class="tag"><span class="lg"><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#D5A64A" stroke-width="2.5" stroke-linecap="round"/></svg> stesso gruppo o compagni</span> <span class="lg"><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#9AA3B5" stroke-width="1.5" stroke-dasharray="2 5" stroke-linecap="round"/></svg> solo presenti negli stessi film</span></p>'+netSvg()+'</div>';
   netInit();
 }
 var NET={nb:{},N:[],E:[],foc:null,raf:0};
@@ -486,10 +486,10 @@ function netInit(){
   svg.addEventListener("keydown",function(ev){if(ev.key==="Enter"){var g=ev.target.closest("[data-nh]");if(g)focus(idx[g.dataset.nh])}});
   document.querySelector("#netbar").addEventListener("click",function(ev){if(ev.target.id==="netall")focus(null)});
   var card=document.querySelector("#netcard"),hideT=0;
-  var REL=function(e){var a=N[e.a].h,b=N[e.b].h;return GRP[a]&&GRP[a]===GRP[b]?"Stesso gruppo: "+GRP[a]:(e.bond?"Compagni":"Presenti solo negli stessi eventi")};
+  var REL=function(e){var a=N[e.a].h,b=N[e.b].h;return GRP[a]&&GRP[a]===GRP[b]?"Stesso gruppo: "+GRP[a]:(e.bond?"Compagni":"Presenti solo negli stessi film")};
   function showCard(e,g,m){
     var box=svg.parentNode.getBoundingClientRect(),r=g.getBoundingClientRect();
-    card.innerHTML='<b>'+esc(N[e.a].h)+' + '+esc(N[e.b].h)+'</b><span class="tag">'+REL(e)+'</span>'+[e.evs[m]].map(function(ev){return '<p><span class="mono">'+(ev.i+1)+'° evento · '+ev.y+'</span> <strong>'+esc(ev.t)+'</strong><br>'+esc(ev.d)+'</p>'}).join("");
+    card.innerHTML='<b>'+esc(N[e.a].h)+' + '+esc(N[e.b].h)+'</b><span class="tag">'+REL(e)+'</span>'+[e.evs[m]].map(function(ev){return '<p><span class="mono">'+(ev.i+1)+'° film · '+ev.y+'</span> <strong>'+esc(ev.t)+'</strong><br>'+esc(ev.d)+'</p>'}).join("");
     card.hidden=false;var cw=card.offsetWidth,ch=card.offsetHeight,x=r.left-box.left+r.width/2-cw/2,y=r.top-box.top-ch-10;
     if(y<0)y=r.bottom-box.top+10;x=Math.max(0,Math.min(box.width-cw,x));card.style.left=x+"px";card.style.top=y+"px"}
   function hideSoon(){clearTimeout(hideT);hideT=setTimeout(function(){NET.hov=null;card.hidden=true;draw()},320)}
@@ -524,7 +524,7 @@ function rMap(keep){
   $("#yl").textContent=y;$("#sl").value=S.yi;$("#sw").style.setProperty("--p",S.yi/Math.max(1,YEARS.length-1));
   $("#heroBar").innerHTML=S.hero?'<span class="chip" aria-pressed="true">'+S.hero+'<button id="noh" class="xb" aria-label="Rimuovi il percorso di '+S.hero+'" title="Rimuovi percorso">×</button></span>':"";
   var es=visible();
-  $("#mapinfo").textContent=es.length+(es.length===1?" evento":" eventi");
+  $("#mapinfo").textContent=es.length+" film";
   ensureMap();LG.clearLayers();
   var byP={};es.forEach(function(e){(byP[e.p]=byP[e.p]||[]).push(e)});
   Object.keys(PL).forEach(function(k){
@@ -577,7 +577,7 @@ function drawUni(es,y){
 function openEv(i){
   var e=EV[i],pl=PL[e.p];
   var pv=EV[i-1],nx=EV[i+1];
-  $("#dc").innerHTML='<span class="tag mono">'+sagaDot(e.s)+SAGHE[e.s].n+'</span><h2>'+e.t+'</h2><div class="tag mono">'+e.y+' · '+(i+1)+'° evento</div>'+(e.f!==e.t?'<p class="tag">'+e.f+'</p>':'')+'<h4>La trama</h4><p>'+e.d+(e.x?' '+'<button class="lnk" id="mxb" aria-expanded="false">altro</button>':'')+'</p>'+(e.x?'<p class="more" hidden>'+e.x+'</p>':'')+'<h4>Eroi coinvolti</h4><div class="bar">'+(e.h.length?e.h.map(function(h){return '<button class="chip" data-gh="'+h+'">'+h+'</button>'}).join(""):'<span class="tag">Nuovi protagonisti</span>')+'</div><h4>Luogo</h4><p>'+pl.n+(stAt(e.p,e.y)!=="attivo"?' <span class="tag">('+stAt(e.p,e.y)+')</span>':'')+'</p><button class="btn pri iconb" data-gm="'+i+'" aria-label="Mappa" title="Mappa"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button><div class="nav2">'+(pv?'<button class="btn" data-e="'+pv.i+'">'+CH_L+'<span>precedente</span></button>':"")+(nx?'<button class="btn" data-e="'+nx.i+'"><span>prossimo</span>'+CH_R+'</button>':"")+'</div>';
+  $("#dc").innerHTML='<span class="tag mono">'+sagaDot(e.s)+SAGHE[e.s].n+'</span><h2>'+(i+1)+'° film: '+e.t+'</h2><div class="tag mono">'+e.y+'</div>'+(e.f!==e.t?'<p class="tag">'+e.f+'</p>':'')+'<h4>La trama</h4><p>'+e.d+(e.x?' '+'<button class="lnk" id="mxb" aria-expanded="false">altro</button>':'')+'</p>'+(e.x?'<p class="more" hidden>'+e.x+'</p>':'')+'<h4>Eroi coinvolti</h4><div class="bar">'+(e.h.length?e.h.map(function(h){return '<button class="chip" data-gh="'+h+'">'+h+'</button>'}).join(""):'<span class="tag">Nuovi protagonisti</span>')+'</div><h4>Luogo</h4><p>'+pl.n+(stAt(e.p,e.y)!=="attivo"?' <span class="tag">('+stAt(e.p,e.y)+')</span>':'')+'</p><button class="btn pri iconb" data-gm="'+i+'" aria-label="Mappa" title="Mappa"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button><div class="nav2">'+(pv?'<button class="btn" data-e="'+pv.i+'">'+CH_L+'<span>precedente</span></button>':"")+(nx?'<button class="btn" data-e="'+nx.i+'"><span>prossimo</span>'+CH_R+'</button>':"")+'</div>';
   $("#dc").scrollTop=0;$("#drawer").classList.add("on");document.body.classList.add("dopen");
 }
 function sumTxt(list,y){
@@ -604,7 +604,7 @@ function pickNode(id){
   if(isT){x=340;yy=280;name="Terra";list=es.filter(function(e){return PL[e.p].t==="e"});}
   else{var p=PL[id];x=p.xy[0];yy=p.xy[1];name=p.n;state=stAt(id,y);list=es.filter(function(e){return e.p===id});if(!list.length)list=EV.filter(function(e){return e.p===id})}
   S.usel=id;
-  var h='<button class="upx" id="upx" aria-label="Chiudi">×</button><b>'+esc(name)+'</b>'+(isT?'':stB(state,y))+(list.length?sumTxt(list,y):'<div class="pt">Nessun evento nella selezione</div>')+list.map(function(e){return '<button class="row" data-e="'+e.i+'"><span class="mono">'+e.y+'</span><span>'+esc(e.t)+'</span></button>'}).join("")+(isT?'<button class="btn" id="back2" style="margin-top:8px;width:100%">Torna alla mappa della Terra</button>':'');
+  var h='<button class="upx" id="upx" aria-label="Chiudi">×</button><b>'+esc(name)+'</b>'+(isT?'':stB(state,y))+(list.length?sumTxt(list,y):'<div class="pt">Nessun film nella selezione</div>')+list.map(function(e){return '<button class="row" data-e="'+e.i+'"><span class="mono">'+e.y+'</span><span>'+esc(e.t)+'</span></button>'}).join("")+(isT?'<button class="btn" id="back2" style="margin-top:8px;width:100%">Torna alla mappa della Terra</button>':'');
   var el=$("#upop");el.innerHTML=h;el.hidden=false;
   var st=$("#stage").getBoundingClientRect(),nd=document.querySelector('#uni [data-n="'+id+'"]'),pw=Math.min(240,st.width*.86);
   var nb=nd?nd.getBoundingClientRect():null,cx=nb?nb.left+nb.width/2-st.left:x/680*st.width,cy=nb?nb.top+nb.height/2-st.top:yy/520*st.height;
@@ -619,13 +619,13 @@ function closeNode(){S.usel=null;var el=$("#upop");if(el){el.hidden=true}rMap(tr
 function openPlace(id){
   var pl=PL[id],y=YEARS[S.yi];
   var es=EV.filter(function(e){return e.p===id});
-  $("#dc").innerHTML='<span class="tag mono">LUOGO</span><h2>'+pl.n+'</h2>'+stB(stAt(id,y),y,id)+'<h4>Eventi collegati</h4><div class="list">'+es.map(rowBtn).join("")+'</div>';
+  $("#dc").innerHTML='<span class="tag mono">LUOGO</span><h2>'+pl.n+'</h2>'+stB(stAt(id,y),y,id)+'<h4>Film collegati</h4><div class="list">'+es.map(rowBtn).join("")+'</div>';
   $("#dc").scrollTop=0;$("#drawer").classList.add("on");document.body.classList.add("dopen");
 }
 function openTerra(){
   var y=YEARS[S.yi];
   var es=visible().filter(function(e){return PL[e.p].t==="e"});
-  $("#dc").innerHTML='<span class="tag mono">PIANETA</span><h2>Terra</h2><p class="tag">'+es.length+' eventi nella selezione</p><h4>Eventi</h4><div class="list">'+(es.map(rowBtn).join("")||'<span class="tag">Nessun evento sulla Terra in questo anno.</span>')+'</div><p><button class="btn" id="back">Torna alla mappa della Terra</button></p>';
+  $("#dc").innerHTML='<span class="tag mono">PIANETA</span><h2>Terra</h2><p class="tag">'+es.length+' film nella selezione</p><h4>Film</h4><div class="list">'+(es.map(rowBtn).join("")||'<span class="tag">Nessun film sulla Terra in questo anno.</span>')+'</div><p><button class="btn" id="back">Torna alla mappa della Terra</button></p>';
   $("#dc").scrollTop=0;$("#drawer").classList.add("on");document.body.classList.add("dopen");
 }
 function goMap(i){
@@ -732,18 +732,18 @@ function answer(q){
   if(hs.length){
     hs.slice(0,3).forEach(function(h){
       var l=EV.filter(function(e){return e.h.indexOf(h)>=0});
-      if(l.length){txt+="<p><b>"+esc(h)+"</b> compare in "+l.length+" eventi, dal "+l[0].y+" al "+l[l.length-1].y+".</p>"}
+      if(l.length){txt+="<p><b>"+esc(h)+"</b> compare in "+l.length+" film, dal "+l[0].y+" al "+l[l.length-1].y+".</p>"}
       l.forEach(function(e){if(es.indexOf(e)<0)es.push(e)});
     });
   }
-  if(ym){var y=+ym[0];var l=EV.filter(function(e){return e.y===y});if(hs.length){var f=es.filter(function(e){return e.y===y});txt=f.length?"<p>Nel "+y+", "+esc(hs[0])+" compare in: "+f.map(function(e){return esc(e.t)}).join(', ')+".</p>":"<p>Nel "+y+" "+esc(hs[0])+" non compare in nessun evento dei dati del sito.</p>";es=f}else{txt+="<p>Nel "+y+": "+(l.length?l.length+" eventi.":"nessun evento nei dati del sito.")+"</p>";es=l}}
+  if(ym){var y=+ym[0];var l=EV.filter(function(e){return e.y===y});if(hs.length){var f=es.filter(function(e){return e.y===y});txt=f.length?"<p>Nel "+y+", "+esc(hs[0])+" compare in: "+f.map(function(e){return esc(e.t)}).join(', ')+".</p>":"<p>Nel "+y+" "+esc(hs[0])+" non compare in nessun film dei dati del sito.</p>";es=f}else{txt+="<p>Nel "+y+": "+(l.length?l.length+" film.":"nessun film nei dati del sito.")+"</p>";es=l}}
   if(sg>=0&&!hs.length&&!ym){es=EV.filter(function(e){return e.s===sg});txt+="<p><b>"+esc(SAGHE[sg].n)+"</b>: "+esc(SAGHE[sg].d)+"</p>"}
-  if(pls.length&&!hs.length&&!ym){es=EV.filter(function(e){return pls.indexOf(e.p)>=0});txt+="<p>Eventi collegati a questo luogo: "+es.length+".</p>"}
+  if(pls.length&&!hs.length&&!ym){es=EV.filter(function(e){return pls.indexOf(e.p)>=0});txt+="<p>Film collegati a questo luogo: "+es.length+".</p>"}
   if(!es.length){
     var tk=n.split(" ").filter(function(w){return w.length>3&&["dove","cosa","come","quando","perche","chi","sono","succede","appare","film","della","delle","degli","nella","nelle","quale","quali"].indexOf(w)<0});
     var sc=EV.map(function(e){var hay=nz(e.t+" "+e.f+" "+e.d);var p=0;tk.forEach(function(w){if(hay.indexOf(w)>=0)p++});return [p,e]}).filter(function(x){return x[0]>0}).sort(function(a,b){return b[0]-a[0]}).slice(0,6);
     es=sc.map(function(x){return x[1]});
-    if(es.length)txt="<p>Ho trovato questi eventi che c'entrano con la tua domanda:</p>";
+    if(es.length)txt="<p>Ho trovato questi film che c'entrano con la tua domanda:</p>";
   }
   if(!es.length)return '<div class="card"><p>Non ho trovato una risposta nei dati del sito. Prova con il nome di un personaggio, un anno, una saga o un luogo.</p></div>';
   if(es.length===1&&!txt)txt="<p>"+esc(es[0].d)+"</p>";
